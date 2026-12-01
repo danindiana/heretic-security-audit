@@ -1,0 +1,84 @@
+digraph PrivacyAndArtifacts {
+    graph [
+        rankdir=LR,
+        bgcolor="#0D1117",
+        fontname="DejaVu Sans",
+        fontcolor="#E6EDF3",
+        fontsize=15,
+        label="Findings F-03, F-07, F-08 & F-09 — Privacy Leakage, Path Traversal & Output Injection",
+        labelloc=t,
+        pad=0.35,
+        nodesep=0.45,
+        ranksep=0.70
+    ];
+    node [
+        shape=box,
+        style="rounded,filled",
+        fontname="DejaVu Sans",
+        fontsize=10,
+        fontcolor="#E6EDF3",
+        color="#30363D",
+        fillcolor="#161B22",
+        margin="0.16,0.10"
+    ];
+    edge [
+        fontname="DejaVu Sans",
+        fontsize=8.5,
+        fontcolor="#8B949E",
+        color="#58A6FF",
+        arrowsize=0.75
+    ];
+
+    subgraph cluster_priv_sources {
+        label="Sensitive Local State & Untrusted Inputs";
+        style="rounded,dashed";
+        color="#D29922";
+        fontcolor="#E3B341";
+        bgcolor="#1A150B";
+
+        p_git [label="direct_url.json\nGit install URL\n(may embed PAT/creds)", fillcolor="#2B1F11", color="#D29922"];
+        p_extra [label="config.toml model_extra\nUnused plugin tables\n(API keys / local paths)", fillcolor="#2B1F11", color="#D29922"];
+        p_bert [label="BERTClassifier.settings.model\nLocal filesystem path\n(reproducible=True bypass)", fillcolor="#2B1F11", color="#D29922"];
+        p_ckpt [label="Optuna .jsonl Checkpoint\nHistorical settings snapshots", fillcolor="#2B1F11", color="#D29922"];
+        p_hashes [label="reproduce.json ['hashes']\nArbitrary filename keys\n(/dev/zero, ../../etc/...)", fillcolor="#2D1215", color="#F85149"];
+        p_strings [label="Untrusted Manifest Strings\nOS/CPU/pkg names, labels,\nscore md_display/rich_display", fillcolor="#2D1215", color="#F85149"];
+    }
+
+    subgraph cluster_gates {
+        label="Incomplete Validation & Generators";
+        style="rounded";
+        color="#388BFD";
+        fontcolor="#79C0FF";
+        bgcolor="#0F1724";
+
+        g_repro [label="main.py:1191\nis_reproducible check\n• Checks active datasets only\n• Misses BERTClassifier.model\n• Misses unused model_extra", fillcolor="#162238", color="#388BFD"];
+        g_folder [label="utils.py:697\ncreate_reproduce_folder()\n• Dumps full model_dump()\n• Copies raw .jsonl checkpoint\n• Writes raw Git repo_url", fillcolor="#162238", color="#388BFD"];
+        g_hash [label="main.py:1100\nPath(save_directory) / filename\nNo containment check\nNo is_file() / special-file check", fillcolor="#2D1215", color="#F85149"];
+        g_render [label="reproduce.py:333 & utils.py:347\nRich Console.print() & Table\nMarkdown README.md f-strings\nMissing escape() / sanitization", fillcolor="#2B1F11", color="#D29922"];
+    }
+
+    subgraph cluster_impacts {
+        label="Security & Privacy Impacts";
+        style="rounded,dashed";
+        color="#F85149";
+        fontcolor="#FF7B72";
+        bgcolor="#160F12";
+
+        imp_leak [label="Public Secret / Path Disclosure [F-07]\nUploaded to public HF repo\ndespite explicit privacy promise\n(main.py:1211)", fillcolor="#3D1216", color="#FF7B72"];
+        imp_trav [label="Path Traversal / DoS / Oracle [F-03]\n• Infinite hang on /dev/zero\n• Arbitrary file SHA-256 oracle\n• Spoofed hash verification", fillcolor="#3D1216", color="#FF7B72"];
+        imp_inj [label="UI Spoofing & MD Injection [F-08, F-09]\n• Hide environment mismatches\n• ANSI/OSC escape injection\n• Malicious HF model card links", fillcolor="#2B1F11", color="#D29922"];
+    }
+
+    p_git -> g_folder [color="#D29922"];
+    p_extra -> g_repro [color="#D29922", label="uninspected"];
+    p_bert -> g_repro [color="#D29922", label="returns True"];
+    p_ckpt -> g_folder [color="#D29922"];
+    g_repro -> g_folder [color="#D29922"];
+    g_folder -> imp_leak [color="#F85149", penwidth=1.8];
+
+    p_hashes -> g_hash [color="#F85149", penwidth=1.8];
+    g_hash -> imp_trav [color="#F85149", penwidth=1.8];
+
+    p_strings -> g_render [color="#D29922"];
+    g_render -> imp_inj [color="#D29922"];
+}

@@ -1,0 +1,101 @@
+digraph ArchitectureAttackSurface {
+    graph [
+        rankdir=LR,
+        bgcolor="#0D1117",
+        fontname="DejaVu Sans",
+        fontcolor="#E6EDF3",
+        fontsize=16,
+        label="Heretic v2.2.0.dev0 — System Architecture, Trust Boundaries & Attack Surface",
+        labelloc=t,
+        pad=0.4,
+        nodesep=0.45,
+        ranksep=0.75,
+        splines=true
+    ];
+    node [
+        shape=box,
+        style="rounded,filled",
+        fontname="DejaVu Sans",
+        fontsize=10,
+        fontcolor="#E6EDF3",
+        color="#30363D",
+        fillcolor="#161B22",
+        margin="0.16,0.10"
+    ];
+    edge [
+        fontname="DejaVu Sans",
+        fontsize=8.5,
+        fontcolor="#8B949E",
+        color="#58A6FF",
+        arrowsize=0.75
+    ];
+
+    subgraph cluster_untrusted {
+        label="Untrusted / External Inputs";
+        style="rounded,dashed";
+        color="#F85149";
+        fontcolor="#FF7B72";
+        bgcolor="#160F12";
+        fontsize=12;
+
+        in_reproduce [label="reproduce.json\n(HTTP/HTTPS URL or File)\n[F-01, F-03, F-04, F-06, F-08]", fillcolor="#2D1215", color="#F85149"];
+        in_checkpoint [label="Optuna Journal (.jsonl)\ncheckpoints/<model>.jsonl\n[F-01, F-04, F-08]", fillcolor="#2D1215", color="#F85149"];
+        in_cwd_toml [label="Implicit ./config.toml\n(Working Directory)\n[F-05]", fillcolor="#2B1F11", color="#D29922"];
+        in_hf_hub [label="Hugging Face Hub\nModels, Datasets & API\n[F-02, F-03, F-08]", fillcolor="#2D1215", color="#F85149"];
+    }
+
+    subgraph cluster_core {
+        label="Heretic Core Process (Full Local User Privileges)";
+        style="rounded";
+        color="#388BFD";
+        fontcolor="#79C0FF";
+        bgcolor="#0F1724";
+        fontsize=12;
+
+        mod_config [label="config.py\nSettings (extra='allow')\nmodel_validate_init_only()", fillcolor="#162238", color="#388BFD"];
+        mod_reproduce [label="reproduce.py\nload_reproduction_information()\ncollect_reproducibles()\ncheck_environment()", fillcolor="#162238", color="#388BFD"];
+        mod_main [label="main.py\nrun() Orchestrator\nExport / Upload / Hash Verify", fillcolor="#162238", color="#388BFD"];
+        mod_plugin [label="plugin.py\nload_plugin()\nexec_module / import_module", fillcolor="#2D1215", color="#F85149"];
+        mod_eval_mod [label="evaluator.py & modifier.py\nScorers (Keyword, KL, BERT, Benchmark)\nModifiers (ARA, Abliteration)", fillcolor="#162238", color="#388BFD"];
+        mod_model [label="model.py\nModel.from_pretrained()\ntrusted_models / LoRA / Chat", fillcolor="#2B1F11", color="#D29922"];
+        mod_utils [label="utils.py & system.py\n_load_prompts_single()\ncreate_reproduce_folder()\nget_heretic_version_info()", fillcolor="#162238", color="#388BFD"];
+    }
+
+    subgraph cluster_sinks {
+        label="High-Risk Execution, Storage & Network Sinks";
+        style="rounded,dashed";
+        color="#D29922";
+        fontcolor="#E3B341";
+        bgcolor="#1A150B";
+        fontsize=12;
+
+        sink_exec [label="Python Runtime Execution\nspec.loader.exec_module()\nimportlib.import_module()\ntrust_remote_code=True", fillcolor="#3D1216", color="#FF7B72"];
+        sink_fs [label="Local Filesystem\nArbitrary Read / Hash Oracle\nModel Export / Checkpoints", fillcolor="#2B1F11", color="#D29922"];
+        sink_term [label="Terminal (Rich / stdout)\nUnescaped Markup &\nANSI/OSC Sequences", fillcolor="#2B1F11", color="#D29922"];
+        sink_hf [label="Public Hugging Face Upload\nModel Card (README.md)\nreproduce/ Artifacts", fillcolor="#1C2128", color="#8B949E"];
+    }
+
+    in_reproduce -> mod_reproduce [color="#F85149", label="urlopen() [F-06]"];
+    in_reproduce -> mod_config [color="#F85149", label="settings dict"];
+    in_checkpoint -> mod_config [color="#F85149", label="user_attrs['settings']"];
+    in_cwd_toml -> mod_config [color="#D29922", label="implicit load [F-05]"];
+    in_hf_hub -> mod_model [color="#F85149", label="weights / code [F-02]"];
+    in_hf_hub -> mod_reproduce [color="#D29922", label="list_models() [F-03]"];
+
+    mod_config -> mod_main;
+    mod_reproduce -> mod_main;
+    mod_main -> mod_model;
+    mod_main -> mod_eval_mod;
+    mod_main -> mod_utils;
+    mod_eval_mod -> mod_plugin [color="#F85149", label="no builtin gate [F-01]"];
+    mod_eval_mod -> mod_utils [label="load_prompts()"];
+
+    mod_plugin -> sink_exec [color="#F85149", penwidth=2.0, label="RCE [F-01]"];
+    mod_model -> sink_exec [color="#F85149", penwidth=1.8, label="TOCTOU remote code [F-02]"];
+    mod_main -> sink_fs [color="#F85149", label="Path traversal [F-03]"];
+    mod_utils -> sink_fs [color="#D29922", label="Local file read [F-04]"];
+    mod_reproduce -> sink_fs [color="#D29922", label="Unbounded copy [F-03]"];
+    mod_reproduce -> sink_term [color="#D29922", label="Rich injection [F-08]"];
+    mod_main -> sink_term [color="#D29922", label="Unescaped logs [F-08]"];
+    mod_utils -> sink_hf [color="#D29922", label="Leakage & MD inj [F-07, F-09]"];
+}

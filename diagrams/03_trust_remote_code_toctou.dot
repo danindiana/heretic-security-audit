@@ -1,0 +1,52 @@
+digraph TrustRemoteCodeTOCTOU {
+    graph [
+        rankdir=TB,
+        bgcolor="#0D1117",
+        fontname="DejaVu Sans",
+        fontcolor="#E6EDF3",
+        fontsize=15,
+        label="Finding F-02 — trust_remote_code=True TOCTOU Escalation & Unpinned Model Lifecycle",
+        labelloc=t,
+        pad=0.35,
+        nodesep=0.45,
+        ranksep=0.50
+    ];
+    node [
+        shape=box,
+        style="rounded,filled",
+        fontname="DejaVu Sans",
+        fontsize=10,
+        fontcolor="#E6EDF3",
+        color="#30363D",
+        fillcolor="#161B22",
+        margin="0.16,0.10"
+    ];
+    edge [
+        fontname="DejaVu Sans",
+        fontsize=8.5,
+        fontcolor="#8B949E",
+        color="#58A6FF",
+        arrowsize=0.75
+    ];
+
+    t0 [label="T0: Session Start (settings.model_commit is None)\nget_model_class(settings.model) [model.py:39]\nCalls PretrainedConfig.get_config_dict(model) WITHOUT revision", fillcolor="#162238", color="#388BFD"];
+
+    t1 [label="T1: Initial Model Load [model.py:208-218]\nfrom_pretrained(settings.model, trust_remote_code=None)\n• No use_safetensors=True enforcement\n• If repo has NO custom code -> loads cleanly WITHOUT prompting user", fillcolor="#162238", color="#388BFD"];
+
+    t2 [label="T2: Unconditional Trust Elevation [model.py:225]\nself.trusted_models.add(settings.model)\nModel ID is marked permanently trusted for the entire session,\neven though user was NEVER prompted to trust remote code!", fillcolor="#3D1216", color="#FF7B72"];
+
+    t3 [shape=note, label="T3: Multi-Hour Optimization Window (TOCTOU Gap)\n100 Optuna trials run while settings.model_commit remains unpinned (main branch).\nAn attacker or compromised upstream HF repo pushes malicious\nmodeling_*.py + auto_map entry to the same repo ID.", fillcolor="#2B1F11", color="#D29922"];
+
+    t4 [label="T4: Subsequent Reload Calls\n• obtain_export_strategy() [main.py:147-155] (meta load)\n• get_merged_model() [model.py:369-377] (CPU merge for 4-bit)\n• reset_model() [model.py:439-449] (post-merge / eval reload)\nAll pass: trust_remote_code=True (since model in trusted_models)", fillcolor="#3D1216", color="#FF7B72"];
+
+    t5 [label="T5: Silent Remote Code Execution\nHugging Face transformers downloads updated repo files\nand executes attacker-supplied Python code without any user prompt.", fillcolor="#5A151B", color="#FF7B72", penwidth=2.0];
+
+    t6 [label="T6: Late Commit Pinning [utils.py:712]\ncreate_reproduce_folder() fetches model_info(model).sha ONLY at upload time,\nrecording the NEW commit hash instead of the commit originally loaded at T1.", fillcolor="#2B1F11", color="#D29922"];
+
+    t0 -> t1;
+    t1 -> t2 [color="#F85149"];
+    t2 -> t3 [color="#D29922", style=dashed];
+    t3 -> t4 [color="#F85149", penwidth=1.8];
+    t4 -> t5 [color="#F85149", penwidth=2.0];
+    t4 -> t6 [color="#D29922", style=dashed, label="if uploaded"];
+}

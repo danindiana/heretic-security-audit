@@ -1,0 +1,87 @@
+digraph RemediationRoadmap {
+    graph [
+        rankdir=TB,
+        bgcolor="#0D1117",
+        fontname="DejaVu Sans",
+        fontcolor="#E6EDF3",
+        fontsize=15,
+        label="Heretic Security Audit — Prioritized Defense-in-Depth Remediation Roadmap",
+        labelloc=t,
+        pad=0.35,
+        nodesep=0.45,
+        ranksep=0.55
+    ];
+    node [
+        shape=box,
+        style="rounded,filled",
+        fontname="DejaVu Sans",
+        fontsize=10,
+        fontcolor="#E6EDF3",
+        color="#30363D",
+        fillcolor="#161B22",
+        margin="0.16,0.10"
+    ];
+    edge [
+        fontname="DejaVu Sans",
+        fontsize=8.5,
+        fontcolor="#8B949E",
+        color="#3FB950",
+        arrowsize=0.75
+    ];
+
+    subgraph cluster_p0 {
+        label="P0 — Critical (Immediate Blockers)";
+        style="rounded";
+        color="#F85149";
+        fontcolor="#FF7B72";
+        bgcolor="#1C1013";
+
+        r_p0_1 [label="Strict Built-in Plugin Allowlist [F-01]\nEnforce explicit set of built-in Scorer/Modifier\nclass paths in --reproduce & checkpoint resume\nBEFORE any import or exec_module() call.", fillcolor="#2D1215", color="#F85149"];
+        r_p0_2 [label="Safe Manifest Isolation [F-01, F-04]\nReject local file paths for models, classifiers,\nand datasets in --reproduce mode; require\npinned Hugging Face commits.", fillcolor="#2D1215", color="#F85149"];
+    }
+
+    subgraph cluster_p1 {
+        label="P1 — High (Trust Boundary Hardening)";
+        style="rounded";
+        color="#D29922";
+        fontcolor="#E3B341";
+        bgcolor="#1C160C";
+
+        r_p1_1 [label="Pin Commit & Default-Deny Remote Code [F-02]\nResolve model_commit before initial load, pass\nrevision to get_model_class(), default\ntrust_remote_code=False, enforce use_safetensors=True.", fillcolor="#2B1F11", color="#D29922"];
+        r_p1_2 [label="Constrained Path Validation [F-03]\nVerify hash filenames & collect_reproducibles\ntargets stay inside base_dir, reject special files,\nand cap remote manifest file size.", fillcolor="#2B1F11", color="#D29922"];
+        r_p1_3 [label="Exclude Workflow Control Settings [F-04]\nMark model_action, export_strategy, upload_repo_private,\ntrial_index, etc. as exclude=True so manifests\ncannot trigger unprompted actions.", fillcolor="#2B1F11", color="#D29922"];
+    }
+
+    subgraph cluster_p2 {
+        label="P2 — Medium (Privacy, Network & UI Hygiene)";
+        style="rounded";
+        color="#388BFD";
+        fontcolor="#79C0FF";
+        bgcolor="#0F1724";
+
+        r_p2_1 [label="HTTPS-Only Bounded Fetch [F-06]\nReject http://, enforce timeout & max byte cap,\nscope URL rewrites to parsed path only.", fillcolor="#162238", color="#388BFD"];
+        r_p2_2 [label="Artifact Scrubbing [F-07]\nStrip credentials from direct_url.json Git URLs,\nexport active plugin settings only, validate\nBERTClassifier.model is Hub-pinned.", fillcolor="#162238", color="#388BFD"];
+        r_p2_3 [label="Output Escaping & Explicit CWD Config [F-05, F-08]\nEscape Rich markup & strip ANSI/OSC codes;\nwarn/require opt-in for CWD config.toml plugins.", fillcolor="#162238", color="#388BFD"];
+    }
+
+    subgraph cluster_p3 {
+        label="P3 — Low (Supply Chain & CI/CD)";
+        style="rounded";
+        color="#3FB950";
+        fontcolor="#56D364";
+        bgcolor="#0E1C14";
+
+        r_p3_1 [label="Markdown Sanitization [F-09]\nEscape table pipes, links, and newlines in\nauto-generated HF model cards.", fillcolor="#12261A", color="#3FB950"];
+        r_p3_2 [label="Pin torch>=2.6 & Harden CI [F-10]\nAdd torch>=2.6 constraint, set permissions:\ncontents: read, pin GitHub Actions to commit SHAs,\nadd timeouts to subprocess calls.", fillcolor="#12261A", color="#3FB950"];
+    }
+
+    r_p0_1 -> r_p1_1;
+    r_p0_2 -> r_p1_2;
+    r_p0_2 -> r_p1_3;
+    r_p1_1 -> r_p2_1;
+    r_p1_2 -> r_p2_2;
+    r_p1_3 -> r_p2_3;
+    r_p2_1 -> r_p3_1;
+    r_p2_2 -> r_p3_2;
+    r_p2_3 -> r_p3_2;
+}

@@ -1,0 +1,89 @@
+digraph ReproducePluginFlow {
+    graph [
+        rankdir=TB,
+        bgcolor="#0D1117",
+        fontname="DejaVu Sans",
+        fontcolor="#E6EDF3",
+        fontsize=15,
+        label="Findings F-01, F-04 & F-06 — Untrusted Manifest & Checkpoint Execution Paths",
+        labelloc=t,
+        pad=0.35,
+        nodesep=0.5,
+        ranksep=0.55
+    ];
+    node [
+        shape=box,
+        style="rounded,filled",
+        fontname="DejaVu Sans",
+        fontsize=10,
+        fontcolor="#E6EDF3",
+        color="#30363D",
+        fillcolor="#161B22",
+        margin="0.16,0.10"
+    ];
+    edge [
+        fontname="DejaVu Sans",
+        fontsize=8.5,
+        fontcolor="#8B949E",
+        color="#58A6FF",
+        arrowsize=0.75
+    ];
+
+    src_url [label="Untrusted reproduce.json\n(--reproduce http(s)://... or local path)", fillcolor="#2D1215", color="#F85149"];
+    src_ckpt [label="Untrusted Optuna Checkpoint\n(checkpoints/<model>.jsonl)", fillcolor="#2D1215", color="#F85149"];
+
+    fetch [label="reproduce.py:115\nload_reproduction_information()\n• Allows cleartext http:// [F-06]\n• No timeout / no size limit\n• Follows redirects", fillcolor="#2B1F11", color="#D29922"];
+
+    validate [label="config.py:616\nSettings.model_validate_init_only()\n• Preserves exclude=True fields (GOOD)\n• Accepts scorers / modifiers verbatim\n• Accepts model_extra verbatim\n• Accepts model_action & upload_repo_private", fillcolor="#162238", color="#388BFD"];
+
+    missing_gate [shape=diamond, label="is_builtin_plugin()\nchecked on load?\n\nNO — ONLY CHECKED\nAT UPLOAD (main.py:1198)", fillcolor="#3D1216", color="#FF7B72", fontsize=9.5, margin="0.18,0.12"];
+
+    subgraph cluster_path1 {
+        label="Path A: Arbitrary Code / Module Execution (CRITICAL — F-01)";
+        style="rounded,dashed";
+        color="#F85149";
+        fontcolor="#FF7B72";
+        bgcolor="#160F12";
+
+        eval_mod [label="evaluator.py:62 & modifier.py:128\nload_plugin(name=config.plugin, base_class=...)", fillcolor="#2D1215", color="#F85149"];
+        branch_file [label="plugin.py:99-134\nContains ':' (.py file path)\nspec.loader.exec_module(module)\nExecutes BEFORE subclass check!", fillcolor="#3D1216", color="#FF7B72"];
+        branch_import [label="plugin.py:141-151\nDotted import path\nimportlib.import_module(module_name)\nExecutes top-level code BEFORE subclass check!", fillcolor="#3D1216", color="#FF7B72"];
+    }
+
+    subgraph cluster_path2 {
+        label="Path B: Local File Disclosure (HIGH — F-04)";
+        style="rounded,dashed";
+        color="#D29922";
+        fontcolor="#E3B341";
+        bgcolor="#1A150B";
+
+        prompt_load [label="utils.py:179-182\n_load_prompts_single()\nos.path.isfile(path) -> open(path)\nReads arbitrary readable text files", fillcolor="#2B1F11", color="#D29922"];
+        print_leak [label="keyword_rate.py / bert_classifier.py\nprint_responses = true\nOutputs file contents during baseline eval", fillcolor="#2B1F11", color="#D29922"];
+    }
+
+    subgraph cluster_path3 {
+        label="Path C: Workflow Hijack (HIGH — F-04)";
+        style="rounded,dashed";
+        color="#D29922";
+        fontcolor="#E3B341";
+        bgcolor="#1A150B";
+
+        action_override [label="config.py:512-571\nNon-excluded control settings:\nmodel_action='upload'\nupload_repo_private=false\nupload_reproducibility_information='full'", fillcolor="#2B1F11", color="#D29922"];
+        auto_upload [label="main.py:1014-1269\nAuto-executes save/upload without\ninteractive confirmation if repo/dir set", fillcolor="#2B1F11", color="#D29922"];
+    }
+
+    src_url -> fetch [color="#F85149"];
+    fetch -> validate [color="#D29922"];
+    src_ckpt -> validate [color="#F85149", label="main.py:407"];
+    validate -> missing_gate [color="#F85149"];
+
+    missing_gate -> eval_mod [color="#F85149", penwidth=2.0, label="scorers / modifiers"];
+    eval_mod -> branch_file [color="#F85149"];
+    eval_mod -> branch_import [color="#F85149"];
+
+    validate -> prompt_load [color="#D29922", label="model_extra datasets"];
+    prompt_load -> print_leak [color="#D29922"];
+
+    validate -> action_override [color="#D29922", label="control fields"];
+    action_override -> auto_upload [color="#D29922"];
+}

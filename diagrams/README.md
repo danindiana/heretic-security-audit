@@ -1,0 +1,26 @@
+# Graphviz Security & Forensic Diagrams
+
+This directory contains Graphviz `.dot` source diagrams along with pre-rendered **PNG** (180 DPI) and **SVG** assets visualizing the attack surface, execution paths, trust boundaries, privacy leakage vectors, and remediation roadmap of `p-e-w/heretic` (`v2.2.0.dev0`, commit `cd315cb`).
+
+## Diagram Index
+
+| # | Diagram | DOT Source | PNG (Raster) | SVG (Vector) |
+| :-: | :--- | :---: | :---: | :---: |
+| **01** | **System Architecture & Attack Surface** | [`01_architecture_attack_surface.dot`](01_architecture_attack_surface.dot) | [`01_architecture_attack_surface.png`](01_architecture_attack_surface.png) | [`01_architecture_attack_surface.svg`](01_architecture_attack_surface.svg) |
+| **02** | **Manifest & Checkpoint RCE / File Read Flow (`F-01`, `F-04`, `F-06`)** | [`02_reproduce_plugin_rce_flow.dot`](02_reproduce_plugin_rce_flow.dot) | [`02_reproduce_plugin_rce_flow.png`](02_reproduce_plugin_rce_flow.png) | [`02_reproduce_plugin_rce_flow.svg`](02_reproduce_plugin_rce_flow.svg) |
+| **03** | **`trust_remote_code=True` TOCTOU Lifecycle (`F-02`)** | [`03_trust_remote_code_toctou.dot`](03_trust_remote_code_toctou.dot) | [`03_trust_remote_code_toctou.png`](03_trust_remote_code_toctou.png) | [`03_trust_remote_code_toctou.svg`](03_trust_remote_code_toctou.svg) |
+| **04** | **Privacy Leakage, Path Traversal & Output Injection (`F-03`, `F-07`, `F-08`, `F-09`)** | [`04_privacy_data_exfiltration_map.dot`](04_privacy_data_exfiltration_map.dot) | [`04_privacy_data_exfiltration_map.png`](04_privacy_data_exfiltration_map.png) | [`04_privacy_data_exfiltration_map.svg`](04_privacy_data_exfiltration_map.svg) |
+| **05** | **Prioritized Remediation Roadmap (`P0`–`P3`)** | [`05_remediation_roadmap.dot`](05_remediation_roadmap.dot) | [`05_remediation_roadmap.png`](05_remediation_roadmap.png) | [`05_remediation_roadmap.svg`](05_remediation_roadmap.svg) |
+
+## Regenerating Diagrams
+
+Requires [Graphviz](https://graphviz.org/) (`dot`):
+
+```bash
+cd diagrams
+for f in *.dot; do
+    base="${f%.dot}"
+    dot -Tpng -Gdpi=180 "$f" -o "${base}.png"
+    dot -Tsvg "$f" -o "${base}.svg"
+done
+```
