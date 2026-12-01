@@ -46,6 +46,7 @@
 - [External Links & Passive Network Reconnaissance](#external-links--passive-network-reconnaissance)
 - [Deep Forensic Integrity, SAST & Dependency CVE Audit](#deep-forensic-integrity-sast--dependency-cve-audit)
 - [Modified-Model Compromise, Attribution & Covert Vulnerability Analysis](#modified-model-compromise-attribution--covert-vulnerability-analysis)
+- [Related Paper Analysis: XTC Sampling](#related-paper-analysis-xtc-sampling)
 - [Visual Forensic Diagrams](#visual-forensic-diagrams)
 - [Positive Security Controls Observed](#positive-security-controls-observed)
 - [Prioritized Remediation Roadmap](#prioritized-remediation-roadmap)
@@ -419,6 +420,14 @@ Read the full threat-model analysis and downstream verification checklist in **[
 
 ---
 
+## Related Paper Analysis: XTC Sampling
+
+Security and attribution analysis of *XTC: Head-Aware Sampling by Excluding Top Choices* (Weidmann et al., NeurIPS 2026; first author also wrote Heretic) — [OpenReview](http://openreview.net/forum?id=63aH2jWRDk#discussion). It covers decode-time refusal erosion that needs no weight change, code that passes its tests but is insecure, a covert likelihood-ratio fingerprint, watermark wash-out, and the gaps in the paper's own "safety sweep" evaluation.
+
+Full write-up and diagram: **[`papers/xtc-head-aware-sampling/`](papers/xtc-head-aware-sampling/README.md)**
+
+---
+
 ## Visual Forensic Diagrams
 
 All diagrams are authored in Graphviz DOT and pre-rendered in both high-resolution **PNG** (180 DPI) and lossless **SVG** inside [`diagrams/`](diagrams/README.md):
@@ -483,6 +492,10 @@ heretic-security-audit/
 │   ├── 09_dependency_cve_sbom.{dot,png,svg}
 │   ├── 10_model_compromise_covert_vectors.{dot,png,svg}
 │   └── 11_model_provenance_integrity_gaps.{dot,png,svg}
+├── papers/
+│   └── xtc-head-aware-sampling/
+│       ├── README.md                           # XTC paper security & attribution analysis
+│       └── xtc_risk_vectors.{dot,png,svg}
 ├── reports/
 │   ├── DEEP_FORENSIC_AUDIT.md                  # Unicode, SAST, Git history, PyPI parity & OSV CVE audit
 │   ├── FORENSIC_INVENTORY.md                   # SHA-256 chain of custody, LOC & dependency lock snapshot
