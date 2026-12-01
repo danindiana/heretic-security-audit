@@ -17,7 +17,8 @@
 [![Medium](https://img.shields.io/badge/Medium-4-388bfd?style=flat-square)](#findings-summary-matrix)
 [![Low](https://img.shields.io/badge/Low-2-3fb950?style=flat-square)](#findings-summary-matrix)
 [![Source Audited](https://img.shields.io/badge/Audited%20LOC-7%2C385%20Python-6e7681?style=flat-square)](reports/FORENSIC_INVENTORY.md)
-[![Diagrams](https://img.shields.io/badge/Graphviz%20Diagrams-5%20(DOT%2FPNG%2FSVG)-f0883e?style=flat-square)](diagrams/README.md)
+[![Diagrams](https://img.shields.io/badge/Graphviz%20Diagrams-7%20(DOT%2FPNG%2FSVG)-f0883e?style=flat-square)](diagrams/README.md)
+[![Embedded Links](https://img.shields.io/badge/Links%20Audited-60%20URLs%20%2F%2017%20Domains-8957e5?style=flat-square)](reports/NETWORK_RECON_LINKS.md)
 
 </div>
 
@@ -40,6 +41,7 @@
   - [F-08 (Medium): Unescaped Rich Markup & ANSI/OSC Terminal Escape Injection](#f-08-medium-unescaped-rich-markup--ansiosc-terminal-escape-injection)
   - [F-09 (Low): Markdown Injection in Auto-Generated Hugging Face Model Cards](#f-09-low-markdown-injection-in-auto-generated-hugging-face-model-cards)
   - [F-10 (Low): Dependency Version Pinning, Subprocess Timeouts & CI/CD Hardening](#f-10-low-dependency-version-pinning-subprocess-timeouts--cicd-hardening)
+- [External Links & Passive Network Reconnaissance](#external-links--passive-network-reconnaissance)
 - [Visual Forensic Diagrams](#visual-forensic-diagrams)
 - [Positive Security Controls Observed](#positive-security-controls-observed)
 - [Prioritized Remediation Roadmap](#prioritized-remediation-roadmap)
@@ -329,6 +331,33 @@ Dynamic fields (`settings.modified_model_type`, `score["name"]`, `score["score"]
 
 ---
 
+## External Links & Passive Network Reconnaissance
+
+All **60 unique non-lockfile URLs** across **17 domains** (plus 3,361 package-index URLs in `uv.lock` and **9 unpinned third-party Hugging Face repositories** in `config.*.toml`) were extracted and inspected via strictly passive OSINT (DNS records, TLS certificate handshakes, and single HTTP `HEAD` requests).
+
+### Key Network & Supply-Chain Observations
+* **Author DNS Attribution:** `heretic-project.org` (hardcoded in the CLI banner and all generated HF model cards) and `worldwidemann.com` (`pew@worldwidemann.com`) share the exact Cloudflare nameservers `derek.ns.cloudflare.com` and `jule.ns.cloudflare.com`. `heretic-project.org` enforces `v=spf1 -all` and `DMARC p=reject`, but points DNS-only to GitHub Pages (`185.199.108–111.153`) without `HSTS`, `CSP`, `XFO`, `XCTO`, or `CAA`.
+* **Third-Party Community CNAME in Archived README:** `heretic.sdad.pro` (`README.md:26`) is a third-party subdomain (`sdad.pro`) `CNAME`d to `instax-dutta.github.io` (GitHub Pages) without `HSTS`/`CSP`/`XFO`. Because `p-e-w/heretic` is archived, upstream cannot edit `README.md` if that external Pages site changes hands or is deleted.
+* **Unpinned Runtime ML Supply Chain:** Shipped configs pull datasets and executable classifier models without pinned commits from 5 external Hugging Face accounts (`mlabonne`, `VINAY-UMRETHE`, `j-hartmann`, `UnstableLlama`, `llm-aes`).
+
+<div align="center">
+  <a href="diagrams/06_external_network_topology.svg">
+    <img src="diagrams/06_external_network_topology.png" alt="External Network Topology and DNS Attribution" width="100%" />
+  </a>
+  <p><em>Figure 6: External network topology, Cloudflare DNS attribution, and third-party hosting dependencies (<a href="diagrams/06_external_network_topology.svg">SVG</a> | <a href="diagrams/06_external_network_topology.dot">DOT source</a>).</em></p>
+</div>
+
+<div align="center">
+  <a href="diagrams/07_hf_supply_chain_dependencies.svg">
+    <img src="diagrams/07_hf_supply_chain_dependencies.png" alt="Unpinned Hugging Face ML Supply-Chain Graph" width="100%" />
+  </a>
+  <p><em>Figure 7: Unpinned third-party Hugging Face datasets and classifier models loaded by shipped configurations (<a href="diagrams/07_hf_supply_chain_dependencies.svg">SVG</a> | <a href="diagrams/07_hf_supply_chain_dependencies.dot">DOT source</a>).</em></p>
+</div>
+
+See the complete URL list, DNS/TLS/HTTP matrix, and Hugging Face inventory in **[`reports/NETWORK_RECON_LINKS.md`](reports/NETWORK_RECON_LINKS.md)**.
+
+---
+
 ## Visual Forensic Diagrams
 
 All diagrams are authored in Graphviz DOT and pre-rendered in both high-resolution **PNG** (180 DPI) and lossless **SVG** inside [`diagrams/`](diagrams/README.md):
@@ -340,6 +369,8 @@ All diagrams are authored in Graphviz DOT and pre-rendered in both high-resoluti
 | **03. `trust_remote_code` TOCTOU** | Model-loading lifecycle showing unpinned `main` branch silent remote code execution (`F-02`) | [PNG](diagrams/03_trust_remote_code_toctou.png) · [SVG](diagrams/03_trust_remote_code_toctou.svg) · [DOT](diagrams/03_trust_remote_code_toctou.dot) |
 | **04. Privacy & Artifact Leakage Map** | Leakage into public HF uploads, hash-verification path traversal, and output injection (`F-03`, `F-07`, `F-08`, `F-09`) | [PNG](diagrams/04_privacy_data_exfiltration_map.png) · [SVG](diagrams/04_privacy_data_exfiltration_map.svg) · [DOT](diagrams/04_privacy_data_exfiltration_map.dot) |
 | **05. Remediation Roadmap** | Prioritized P0–P3 defense-in-depth hardening plan | [PNG](diagrams/05_remediation_roadmap.png) · [SVG](diagrams/05_remediation_roadmap.svg) · [DOT](diagrams/05_remediation_roadmap.dot) |
+| **06. External Network Topology** | Embedded link map, Cloudflare DNS attribution & hosting infrastructure | [PNG](diagrams/06_external_network_topology.png) · [SVG](diagrams/06_external_network_topology.svg) · [DOT](diagrams/06_external_network_topology.dot) |
+| **07. HF ML Supply-Chain Graph** | Unpinned third-party Hugging Face datasets and classifier models across shipped configs | [PNG](diagrams/07_hf_supply_chain_dependencies.png) · [SVG](diagrams/07_hf_supply_chain_dependencies.svg) · [DOT](diagrams/07_hf_supply_chain_dependencies.dot) |
 
 ---
 
@@ -380,9 +411,12 @@ heretic-security-audit/
 │   ├── 02_reproduce_plugin_rce_flow.{dot,png,svg}
 │   ├── 03_trust_remote_code_toctou.{dot,png,svg}
 │   ├── 04_privacy_data_exfiltration_map.{dot,png,svg}
-│   └── 05_remediation_roadmap.{dot,png,svg}
+│   ├── 05_remediation_roadmap.{dot,png,svg}
+│   ├── 06_external_network_topology.{dot,png,svg}
+│   └── 07_hf_supply_chain_dependencies.{dot,png,svg}
 ├── reports/
 │   ├── FORENSIC_INVENTORY.md                   # SHA-256 chain of custody, LOC & dependency lock snapshot
+│   ├── NETWORK_RECON_LINKS.md                  # Complete embedded URL inventory & passive DNS/TLS/HTTP recon
 │   └── REMEDIATION_GUIDE.md                    # Defensive patching patterns & verification checklist
 ├── LICENSE                                     # MIT License (for this audit report)
 └── README.md                                   # Full security & forensic audit report

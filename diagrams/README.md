@@ -11,6 +11,8 @@ This directory contains Graphviz `.dot` source diagrams along with pre-rendered 
 | **03** | **`trust_remote_code=True` TOCTOU Lifecycle (`F-02`)** | [`03_trust_remote_code_toctou.dot`](03_trust_remote_code_toctou.dot) | [`03_trust_remote_code_toctou.png`](03_trust_remote_code_toctou.png) | [`03_trust_remote_code_toctou.svg`](03_trust_remote_code_toctou.svg) |
 | **04** | **Privacy Leakage, Path Traversal & Output Injection (`F-03`, `F-07`, `F-08`, `F-09`)** | [`04_privacy_data_exfiltration_map.dot`](04_privacy_data_exfiltration_map.dot) | [`04_privacy_data_exfiltration_map.png`](04_privacy_data_exfiltration_map.png) | [`04_privacy_data_exfiltration_map.svg`](04_privacy_data_exfiltration_map.svg) |
 | **05** | **Prioritized Remediation Roadmap (`P0`–`P3`)** | [`05_remediation_roadmap.dot`](05_remediation_roadmap.dot) | [`05_remediation_roadmap.png`](05_remediation_roadmap.png) | [`05_remediation_roadmap.svg`](05_remediation_roadmap.svg) |
+| **06** | **External Network, DNS Attribution & Embedded Link Topology** | [`06_external_network_topology.dot`](06_external_network_topology.dot) | [`06_external_network_topology.png`](06_external_network_topology.png) | [`06_external_network_topology.svg`](06_external_network_topology.svg) |
+| **07** | **Unpinned Third-Party Hugging Face ML Supply-Chain Graph** | [`07_hf_supply_chain_dependencies.dot`](07_hf_supply_chain_dependencies.dot) | [`07_hf_supply_chain_dependencies.png`](07_hf_supply_chain_dependencies.png) | [`07_hf_supply_chain_dependencies.svg`](07_hf_supply_chain_dependencies.svg) |
 
 ## Regenerating Diagrams
 

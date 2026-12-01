@@ -1,0 +1,99 @@
+digraph ExternalNetworkTopology {
+    graph [
+        rankdir=LR,
+        bgcolor="#0D1117",
+        fontname="DejaVu Sans",
+        fontcolor="#E6EDF3",
+        fontsize=15,
+        label="Heretic — Embedded Links, DNS Attribution & External Network Topology",
+        labelloc=t,
+        pad=0.35,
+        nodesep=0.40,
+        ranksep=0.70
+    ];
+    node [
+        shape=box,
+        style="rounded,filled",
+        fontname="DejaVu Sans",
+        fontsize=9.5,
+        fontcolor="#E6EDF3",
+        color="#30363D",
+        fillcolor="#161B22",
+        margin="0.14,0.09"
+    ];
+    edge [
+        fontname="DejaVu Sans",
+        fontsize=8.5,
+        fontcolor="#8B949E",
+        color="#58A6FF",
+        arrowsize=0.75
+    ];
+
+    repo [label="p-e-w/heretic (Archived)\nCommit cd315cb\n60 Embedded URLs · 17 Domains\n3,361 uv.lock URLs", fillcolor="#162238", color="#388BFD", penwidth=2.0];
+
+    subgraph cluster_author {
+        label="Author-Controlled Infrastructure (Shared Cloudflare NS: derek / jule)";
+        style="rounded";
+        color="#388BFD";
+        fontcolor="#79C0FF";
+        bgcolor="#0F1724";
+
+        d_heretic [label="heretic-project.org\nCLI Banner & HF READMEs\nSPF: -all · DMARC: p=reject\nNo HSTS/CSP/CAA", fillcolor="#2B1F11", color="#D29922"];
+        d_wwm [label="worldwidemann.com\nAuthor Email (pew@...)\nSPF: ?all · DMARC: p=none\nFastmail MX · Fastly CDN", fillcolor="#162238", color="#388BFD"];
+        gh_pages_author [label="GitHub Pages\n185.199.108-111.153\nTLS 1.3 (LE 2027-02-21)", fillcolor="#1C2128", color="#8B949E"];
+    }
+
+    subgraph cluster_community {
+        label="Third-Party Community & Badge Services";
+        style="rounded,dashed";
+        color="#D29922";
+        fontcolor="#E3B341";
+        bgcolor="#1A150B";
+
+        d_sdad [label="heretic.sdad.pro\nREADME Download Stats\n(sdad.pro: molly/ruben CF NS)\nNo HSTS/CSP/XFO", fillcolor="#2D1215", color="#F85149"];
+        gh_pages_3p [label="CNAME: instax-dutta.github.io\nThird-Party GitHub Pages\nTakeover / Drift Risk (Archived README)", fillcolor="#3D1216", color="#FF7B72"];
+        d_social [label="Community Channels\ndiscord.gg (301->discord.com)\nmatrix.to (Cloudflare)\ncodeberg.org (deSEC, HSTS preload)", fillcolor="#161B22", color="#8B949E"];
+        d_badges [label="External Badges / Tracking\ntrendshift.io (Cloudflare, CSP)\nimg.shields.io (302->shields.io)", fillcolor="#161B22", color="#8B949E"];
+    }
+
+    subgraph cluster_runtime {
+        label="Runtime ML & Package Supply Chain";
+        style="rounded";
+        color="#F85149";
+        fontcolor="#FF7B72";
+        bgcolor="#160F12";
+
+        d_hf [label="huggingface.co (17 URLs)\nAWS CloudFront / Route53\nModels, Datasets, Grimoire Space\nTLS 1.3 · HSTS · XFO: DENY", fillcolor="#2D1215", color="#F85149"];
+        d_pytorch [label="download.pytorch.org\nCNAME: d21usjoq99fcb9.cloudfront.net\nAmazon S3 · /whl/cpu (200)\n+ download-r2.pytorch.org (73 lock URLs)", fillcolor="#2B1F11", color="#D29922"];
+        d_pypi [label="PyPI Package Indexes (uv.lock)\nfiles.pythonhosted.org (3,049 URLs)\npypi.org (219 URLs)", fillcolor="#162238", color="#388BFD"];
+    }
+
+    subgraph cluster_refs {
+        label="Documentation, Code & Reference Hosts";
+        style="rounded";
+        color="#3FB950";
+        fontcolor="#56D364";
+        bgcolor="#0E1C14";
+
+        d_github [label="github.com (23 URLs)\nPrior art, PRs, PEFT/PyTorch refs\nHSTS preload · CSP · XFO: deny", fillcolor="#12261A", color="#3FB950"];
+        d_docs [label="Docs & Standards\narxiv.org (Google FE/Fastly)\noptuna.org (GitHub Pages)\nbudavariam.github.io (GitHub Pages)\nwww.conventionalcommits.org (Netlify)\nlearn.microsoft.com (Akamai)", fillcolor="#12261A", color="#3FB950"];
+        d_gnu [label="Licensing (AGPL-3.0)\nfsf.org (TLS 1.2, 301->www.fsf.org)\nwww.gnu.org (TLS 1.3, Apache)", fillcolor="#12261A", color="#3FB950"];
+    }
+
+    repo -> d_heretic [color="#D29922", label="CLI + HF cards"];
+    repo -> d_wwm [color="#388BFD", label="SPDX / pyproject"];
+    d_heretic -> gh_pages_author [color="#D29922", label="A/AAAA (DNS-only)"];
+
+    repo -> d_sdad [color="#F85149", label="README:26"];
+    d_sdad -> gh_pages_3p [color="#F85149", penwidth=1.8, label="CNAME"];
+    repo -> d_social;
+    repo -> d_badges;
+
+    repo -> d_hf [color="#F85149", penwidth=1.8, label="runtime Hub I/O"];
+    repo -> d_pytorch [color="#D29922", label="wheels / reproduce"];
+    repo -> d_pypi [color="#388BFD", label="uv.lock"];
+
+    repo -> d_github [color="#3FB950"];
+    repo -> d_docs [color="#3FB950"];
+    repo -> d_gnu [color="#3FB950"];
+}

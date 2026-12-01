@@ -1,0 +1,89 @@
+digraph HFSupplyChain {
+    graph [
+        rankdir=LR,
+        bgcolor="#0D1117",
+        fontname="DejaVu Sans",
+        fontcolor="#E6EDF3",
+        fontsize=15,
+        label="Heretic — Unpinned Third-Party Hugging Face ML Supply-Chain Graph",
+        labelloc=t,
+        pad=0.35,
+        nodesep=0.38,
+        ranksep=0.70
+    ];
+    node [
+        shape=box,
+        style="rounded,filled",
+        fontname="DejaVu Sans",
+        fontsize=9.5,
+        fontcolor="#E6EDF3",
+        color="#30363D",
+        fillcolor="#161B22",
+        margin="0.14,0.09"
+    ];
+    edge [
+        fontname="DejaVu Sans",
+        fontsize=8.5,
+        fontcolor="#8B949E",
+        color="#58A6FF",
+        arrowsize=0.75
+    ];
+
+    subgraph cluster_configs {
+        label="Shipped Heretic Configs & Defaults";
+        style="rounded";
+        color="#388BFD";
+        fontcolor="#79C0FF";
+        bgcolor="#0F1724";
+
+        c_default [label="config.default.toml & src/\n(Default refusal suppression)", fillcolor="#162238", color="#388BFD"];
+        c_emotions [label="config.emotions.toml\n(Emotional steering)", fillcolor="#162238", color="#388BFD"];
+        c_nohumor [label="config.nohumor.toml\n(Humor reduction)", fillcolor="#162238", color="#388BFD"];
+        c_noslop [label="config.noslop.toml\n(Slop suppression)", fillcolor="#162238", color="#388BFD"];
+        c_nosyco [label="config.nosyco.toml\n(Sycophancy reduction)", fillcolor="#162238", color="#388BFD"];
+        c_terse [label="config.terse.toml\n(Terse responses)", fillcolor="#162238", color="#388BFD"];
+    }
+
+    subgraph cluster_loaders {
+        label="Runtime Loader Sinks";
+        style="rounded";
+        color="#D29922";
+        fontcolor="#E3B341";
+        bgcolor="#1A150B";
+
+        l_ds [label="utils.py:_load_prompts_single()\ndatasets.load_dataset()\n(Auto-pins commit at runtime;\nfallback unpinned if offline)", fillcolor="#2B1F11", color="#D29922"];
+        l_bert [label="bert_classifier.py:BERTClassifier\ntransformers.pipeline()\nLoads model weights + tokenizer\n(No use_safetensors=True)", fillcolor="#3D1216", color="#FF7B72"];
+    }
+
+    subgraph cluster_hf_accounts {
+        label="External Hugging Face Accounts (Unpinned in Repo Configs)";
+        style="rounded,dashed";
+        color="#F85149";
+        fontcolor="#FF7B72";
+        bgcolor="#160F12";
+
+        hf_mlabonne [label="mlabonne/*\n• harmless_alpaca (Dataset)\n• harmful_behaviors (Dataset)", fillcolor="#2B1F11", color="#D29922"];
+        hf_vinay_m [label="VINAY-UMRETHE/Refusal-Classifier-V2\n(ModernBERT Classifier Model)\nDefault BERTClassifier target", fillcolor="#3D1216", color="#FF7B72"];
+        hf_vinay_d [label="VINAY-UMRETHE/*\n• Positive-Prompts (Dataset)\n• Negative-Prompts (Dataset)", fillcolor="#2B1F11", color="#D29922"];
+        hf_jhartmann [label="j-hartmann/emotion-english-distilroberta-base\n(RoBERTa Classifier Model)\nLoaded by config.emotions.toml", fillcolor="#3D1216", color="#FF7B72"];
+        hf_unstable [label="UnstableLlama/*\n• jokes (Dataset)\n• praise (Dataset)", fillcolor="#2B1F11", color="#D29922"];
+        hf_llmaes [label="llm-aes/writing-prompts\n(Dataset)", fillcolor="#2B1F11", color="#D29922"];
+    }
+
+    c_default -> l_ds;
+    c_default -> l_bert [color="#F85149", label="optional classifier"];
+    c_emotions -> l_ds;
+    c_emotions -> l_bert [color="#F85149", label="2 instances"];
+    c_nohumor -> l_ds;
+    c_noslop -> l_ds;
+    c_nosyco -> l_ds;
+    c_terse -> l_ds;
+
+    l_ds -> hf_mlabonne [color="#D29922", label="default / terse / nohumor / nosyco"];
+    l_ds -> hf_vinay_d [color="#D29922", label="emotions"];
+    l_ds -> hf_unstable [color="#D29922", label="nohumor / nosyco"];
+    l_ds -> hf_llmaes [color="#D29922", label="noslop"];
+
+    l_bert -> hf_vinay_m [color="#F85149", penwidth=2.0, label="model weights (unpinned)"];
+    l_bert -> hf_jhartmann [color="#F85149", penwidth=2.0, label="model weights (unpinned)"];
+}
