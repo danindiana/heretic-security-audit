@@ -424,6 +424,14 @@ Read the full threat-model analysis and downstream verification checklist in **[
 
 Security and attribution analysis of *XTC: Head-Aware Sampling by Excluding Top Choices* (Weidmann et al., NeurIPS 2026; first author also wrote Heretic) — [OpenReview](http://openreview.net/forum?id=63aH2jWRDk#discussion). It covers decode-time refusal erosion that needs no weight change, code that passes its tests but is insecure, a covert likelihood-ratio fingerprint, watermark wash-out, and the gaps in the paper's own "safety sweep" evaluation.
 
+Follow-up audit ([`IMPLEMENTATION_AUDIT.md`](papers/xtc-head-aware-sampling/IMPLEMENTATION_AUDIT.md)):
+- llama.cpp and KoboldCpp ship XTC with **no protected tokens**, and the paper's own GGUF runs very likely used that path.
+- Any `llama-server` or KoboldCpp API client can switch XTC on per request.
+- text-generation-webui's XTC coin is unseeded, so a logged seed doesn't reproduce a run.
+- The paper's "code" repository contains **no code or data**, despite the checklist saying it does.
+
+A toy [fingerprint simulation](papers/xtc-head-aware-sampling/sim/README.md) shows XTC text at ρ = 1.0 is attributable from about 25 tokens.
+
 Full write-up and diagram: **[`papers/xtc-head-aware-sampling/`](papers/xtc-head-aware-sampling/README.md)**
 
 ---
@@ -495,7 +503,10 @@ heretic-security-audit/
 ├── papers/
 │   └── xtc-head-aware-sampling/
 │       ├── README.md                           # XTC paper security & attribution analysis
-│       └── xtc_risk_vectors.{dot,png,svg}
+│       ├── IMPLEMENTATION_AUDIT.md             # llama.cpp / KoboldCpp / text-generation-webui + paper artifacts
+│       ├── sim/                                # Toy fingerprint-detectability simulation (script, results, plot)
+│       ├── xtc_risk_vectors.{dot,png,svg}
+│       └── xtc_implementation_audit.{dot,png,svg}
 ├── reports/
 │   ├── DEEP_FORENSIC_AUDIT.md                  # Unicode, SAST, Git history, PyPI parity & OSV CVE audit
 │   ├── FORENSIC_INVENTORY.md                   # SHA-256 chain of custody, LOC & dependency lock snapshot

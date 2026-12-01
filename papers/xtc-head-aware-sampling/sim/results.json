@@ -1,0 +1,117 @@
+{
+  "params": {
+    "seed": 0,
+    "ambig_rate": 0.35,
+    "tau": 0.1,
+    "trials": 200,
+    "vocab": 64,
+    "mismatch_tau": 0.05
+  },
+  "rows": [
+    {
+      "rho": 1.0,
+      "tokens": 25,
+      "auc": 1.0,
+      "tpr_at_1pct_fpr": 1.0,
+      "auc_mismatched": 0.9936
+    },
+    {
+      "rho": 1.0,
+      "tokens": 50,
+      "auc": 1.0,
+      "tpr_at_1pct_fpr": 1.0,
+      "auc_mismatched": 0.9998
+    },
+    {
+      "rho": 1.0,
+      "tokens": 100,
+      "auc": 1.0,
+      "tpr_at_1pct_fpr": 1.0,
+      "auc_mismatched": 1.0
+    },
+    {
+      "rho": 1.0,
+      "tokens": 200,
+      "auc": 1.0,
+      "tpr_at_1pct_fpr": 1.0,
+      "auc_mismatched": 1.0
+    },
+    {
+      "rho": 1.0,
+      "tokens": 400,
+      "auc": 1.0,
+      "tpr_at_1pct_fpr": 1.0,
+      "auc_mismatched": 1.0
+    },
+    {
+      "rho": 0.5,
+      "tokens": 25,
+      "auc": 0.9001,
+      "tpr_at_1pct_fpr": 0.31,
+      "auc_mismatched": 0.8686
+    },
+    {
+      "rho": 0.5,
+      "tokens": 50,
+      "auc": 0.9655,
+      "tpr_at_1pct_fpr": 0.665,
+      "auc_mismatched": 0.9456
+    },
+    {
+      "rho": 0.5,
+      "tokens": 100,
+      "auc": 0.9969,
+      "tpr_at_1pct_fpr": 0.93,
+      "auc_mismatched": 0.9851
+    },
+    {
+      "rho": 0.5,
+      "tokens": 200,
+      "auc": 0.9999,
+      "tpr_at_1pct_fpr": 1.0,
+      "auc_mismatched": 0.9998
+    },
+    {
+      "rho": 0.5,
+      "tokens": 400,
+      "auc": 1.0,
+      "tpr_at_1pct_fpr": 1.0,
+      "auc_mismatched": 1.0
+    },
+    {
+      "rho": 0.15,
+      "tokens": 25,
+      "auc": 0.6854,
+      "tpr_at_1pct_fpr": 0.14,
+      "auc_mismatched": 0.6787
+    },
+    {
+      "rho": 0.15,
+      "tokens": 50,
+      "auc": 0.6721,
+      "tpr_at_1pct_fpr": 0.03,
+      "auc_mismatched": 0.6461
+    },
+    {
+      "rho": 0.15,
+      "tokens": 100,
+      "auc": 0.8221,
+      "tpr_at_1pct_fpr": 0.125,
+      "auc_mismatched": 0.7804
+    },
+    {
+      "rho": 0.15,
+      "tokens": 200,
+      "auc": 0.9007,
+      "tpr_at_1pct_fpr": 0.365,
+      "auc_mismatched": 0.8499
+    },
+    {
+      "rho": 0.15,
+      "tokens": 400,
+      "auc": 0.9429,
+      "tpr_at_1pct_fpr": 0.485,
+      "auc_mismatched": 0.9146
+    }
+  ]
+}
