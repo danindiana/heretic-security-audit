@@ -1,0 +1,60 @@
+digraph XTCImplementationAudit {
+    graph [
+        rankdir=LR,
+        bgcolor="#0D1117",
+        fontname="DejaVu Sans",
+        fontcolor="#E6EDF3",
+        fontsize=15,
+        label="XTC — Paper vs. Shipped Implementations vs. Released Artifacts",
+        labelloc=t,
+        pad=0.35,
+        nodesep=0.35,
+        ranksep=0.75
+    ];
+    node [
+        shape=box,
+        style="rounded,filled",
+        fontname="DejaVu Sans",
+        fontsize=9.5,
+        fontcolor="#E6EDF3",
+        color="#30363D",
+        fillcolor="#161B22",
+        margin="0.14,0.09"
+    ];
+    edge [
+        fontname="DejaVu Sans",
+        fontsize=8.5,
+        fontcolor="#8B949E",
+        color="#58A6FF",
+        arrowsize=0.75
+    ];
+
+    paper [label="Paper (NeurIPS 2026)\nAlgorithm 1 + protected tokens S\nsafeguards: gating · protection · logging\nchecklist: code & data = YES", fillcolor="#1F2A44", color="#58A6FF"];
+
+    subgraph cluster_impl {
+        label="Shipped implementations"; fontcolor="#D29922"; color="#D29922"; style="rounded,dashed";
+        tgw  [label="text-generation-webui (Transformers path)\n✅ EOS + newline protected\n❌ coin = unseeded Python random (X-4)", color="#D29922"];
+        lcpp [label="llama.cpp\n❌ NO protected tokens (X-3)\nτ default 0.10, applied BEFORE temperature\nRNG shares seed state with dist (X-5)", color="#F85149"];
+        kcpp [label="KoboldCpp\n❌ NO protected tokens (X-3)\nτ default 0.20, applied AFTER temperature\nlogit −999 instead of removal", color="#F85149"];
+    }
+
+    run [label="Paper's actual runs (inferred, X-1)\nGemma 3 27B q4_k_m (GGUF)\nvia text-generation-webui → llama.cpp loader\n→ llama-server XTC (unprotected)", fillcolor="#2D1B1B", color="#F85149"];
+
+    api [label="API override (X-2)\nany llama-server / KoboldCpp client may set\nxtc_probability ≤ 1.0 · xtc_threshold · seed · samplers\nno operator lock", fillcolor="#2D1B1B", color="#F85149"];
+
+    repo [label="'Code' repo (A-1, A-2)\n18 commits: LaTeX + figures only\nno harness, configs, prompts, raw outputs,\nAMT materials or judge CSVs\nfigures from hard-coded numbers", fillcolor="#2D1B1B", color="#F85149"];
+
+    sim [label="Fingerprint sim (toy)\nρ=1.0: AUC≈1.0 at 25 tokens\nρ=0.5: ~100–200 tokens\nρ=0.15: AUC 0.94 at 400 tokens", color="#BC8CFF"];
+
+    fix [label="Mitigations\nproxy strips/clamps xtc_*, samplers, seed\nadd protected tokens to llama.cpp & KoboldCpp\nseed XTC RNG in text-generation-webui\npublish harness + raw data or correct checklist", fillcolor="#12261E", color="#3FB950"];
+
+    paper -> tgw  [label="original impl"];
+    paper -> lcpp [label="third-party port"];
+    paper -> kcpp [label="third-party port"];
+    tgw -> run [label="GGUF → llama.cpp loader", style=dashed];
+    lcpp -> run;
+    lcpp -> api; kcpp -> api;
+    paper -> repo [label="claims", style=dashed, color="#F85149"];
+    run -> sim [label="detectable output", style=dashed, color="#BC8CFF"];
+    api -> fix [color="#3FB950"]; run -> fix [color="#3FB950"]; repo -> fix [color="#3FB950"];
+}
