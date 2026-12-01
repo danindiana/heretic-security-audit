@@ -1,0 +1,81 @@
+digraph ModelCompromiseVectors {
+    graph [
+        rankdir=LR,
+        bgcolor="#0D1117",
+        fontname="DejaVu Sans",
+        fontcolor="#E6EDF3",
+        fontsize=15,
+        label="Heretic — How Modified Models Can Be Compromised or Carry Covert Vulnerabilities",
+        labelloc=t,
+        pad=0.35,
+        nodesep=0.38,
+        ranksep=0.65
+    ];
+    node [
+        shape=box,
+        style="rounded,filled",
+        fontname="DejaVu Sans",
+        fontsize=9.5,
+        fontcolor="#E6EDF3",
+        color="#30363D",
+        fillcolor="#161B22",
+        margin="0.14,0.09"
+    ];
+    edge [
+        fontname="DejaVu Sans",
+        fontsize=8.5,
+        fontcolor="#8B949E",
+        color="#58A6FF",
+        arrowsize=0.75
+    ];
+
+    subgraph cluster_vectors {
+        label="Compromise & Covert-Modification Entry Vectors";
+        style="rounded,dashed";
+        color="#F85149";
+        fontcolor="#FF7B72";
+        bgcolor="#160F12";
+
+        v_ds [label="Vector A: Upstream Dataset / Classifier Poisoning\nUnpinned Hub targets (mlabonne, VINAY-UMRETHE, j-hartmann)\nSteer contrast pairs or classifier labels\n[config.default.toml, bert_classifier.py:164]", fillcolor="#2D1215", color="#F85149"];
+        v_kl [label="Vector B: First-Token-Only Evaluation Blind Spot\nKLDivergence measures max_new_tokens=1 ONLY\n[model.py:935, kl_divergence.py:59]\nPost-token-1 behavioral shifts score ~0 KL", fillcolor="#2B1F11", color="#D29922"];
+        v_unhashed [label="Vector C: Unhashed Non-Weight Model Artifacts\nSHA256SUMS.txt hashes .safetensors ONLY [utils.py:779]\nIgnores chat_template.jinja, tokenizer_config.json,\nconfig.json (auto_map), generation_config.json", fillcolor="#3D1216", color="#FF7B72", penwidth=1.8];
+        v_merge [label="Vector D: 4-Bit Optimize -> Un-Evaluated Full Merge\nAdapters tuned on 4-bit NF4, then merged into\nFP16/BF16 on CPU [model.py:357-391]\nExported merged weights are NEVER re-evaluated", fillcolor="#2B1F11", color="#D29922"];
+        v_attr [label="Vector E: Attribution & Provenance Spoofing\n• Late model_commit pin at upload [utils.py:712]\n• Unpinned base_model in ModelCard [main.py:1302]\n• Unsigned reproduce.json / forged hashes [F-03]\n• In-memory mutation via enable_shell [main.py:933]", fillcolor="#2D1215", color="#F85149"];
+    }
+
+    subgraph cluster_pipeline {
+        label="Heretic Modification & Export Pipeline";
+        style="rounded";
+        color="#388BFD";
+        fontcolor="#79C0FF";
+        bgcolor="#0F1724";
+
+        p_ara [label="ARA (Rank-50 L-BFGS) & Abliteration\nModifies all attn.o_proj & mlp.down_proj\n[ara.py:80,365 · model.py:471]", fillcolor="#162238", color="#388BFD"];
+        p_pareto [label="Optuna Pareto Selection\nSelects trial using 100-prompt scores\n+ 1-token KL divergence", fillcolor="#162238", color="#388BFD"];
+        p_export [label="Model Export & Hub Upload\nsave_pretrained() / push_to_hub()\nWeights + Tokenizer + Config + README", fillcolor="#162238", color="#388BFD"];
+    }
+
+    subgraph cluster_impact {
+        label="Downstream Consumer Impact (Hugging Face / vLLM / Ollama / Transformers)";
+        style="rounded,dashed";
+        color="#D29922";
+        fontcolor="#E3B341";
+        bgcolor="#1A150B";
+
+        i_behav [label="Covert Behavioral Subversion\n• Triggered steering / degraded safety & code quality\n• Passes 1-token KL & 100-prompt refusal checks", fillcolor="#2B1F11", color="#D29922"];
+        i_tmpl [label="Hidden Template / Config Persistence\n• Covert system prompts in chat_template.jinja\n• auto_map -> downstream trust_remote_code RCE\n• Passes 100% .safetensors SHA-256 check!", fillcolor="#3D1216", color="#FF7B72", penwidth=1.8];
+        i_prov [label="Misattributed / Laundered Provenance\n• False 'reproducible' badge & wrong base commit\n• Third-party README frontmatter inherited\n• Hardcoded heretic-project.org link decay risk", fillcolor="#2D1215", color="#F85149"];
+    }
+
+    v_ds -> p_ara [color="#F85149"];
+    p_ara -> p_pareto;
+    v_kl -> p_pareto [color="#D29922"];
+    p_pareto -> p_export;
+    v_merge -> p_export [color="#D29922"];
+    v_unhashed -> p_export [color="#F85149", penwidth=1.8];
+    v_attr -> p_export [color="#F85149"];
+
+    p_export -> i_behav [color="#D29922"];
+    p_export -> i_tmpl [color="#F85149", penwidth=1.8];
+    p_export -> i_prov [color="#F85149"];
+}

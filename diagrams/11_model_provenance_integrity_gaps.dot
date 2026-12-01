@@ -1,0 +1,63 @@
+digraph ProvenanceIntegrityComparison {
+    graph [
+        rankdir=TB,
+        bgcolor="#0D1117",
+        fontname="DejaVu Sans",
+        fontcolor="#E6EDF3",
+        fontsize=15,
+        label="Heretic Model Attribution & Artifact Integrity — Current Gaps vs. Hardened Provenance",
+        labelloc=t,
+        pad=0.35,
+        nodesep=0.45,
+        ranksep=0.52
+    ];
+    node [
+        shape=box,
+        style="rounded,filled",
+        fontname="DejaVu Sans",
+        fontsize=9.5,
+        fontcolor="#E6EDF3",
+        color="#30363D",
+        fillcolor="#161B22",
+        margin="0.14,0.09"
+    ];
+    edge [
+        fontname="DejaVu Sans",
+        fontsize=8.5,
+        fontcolor="#8B949E",
+        color="#58A6FF",
+        arrowsize=0.75
+    ];
+
+    subgraph cluster_current {
+        label="Current Heretic v2.2.0.dev0 Provenance Chain (Multiple Integrity Gaps)";
+        style="rounded,dashed";
+        color="#F85149";
+        fontcolor="#FF7B72";
+        bgcolor="#160F12";
+
+        c1 [label="1. Load Base Model (Unpinned)\nmodel_commit = None at T0\nget_model_class() ignores revision", fillcolor="#2D1215", color="#F85149"];
+        c2 [label="2. Load Unpinned Steering Inputs\nDatasets & BERTClassifier auto-resolve\nmutable main branches", fillcolor="#2D1215", color="#F85149"];
+        c3 [label="3. Export & Copy Base README\nbase_model = mutable repo ID (no SHA)\nLocal model copies unverified README.md", fillcolor="#2B1F11", color="#D29922"];
+        c4 [label="4. Late Commit Pin + Partial Hashing\nFetches model_info().sha at upload time\nHashes .safetensors ONLY (ignores config,\ntokenizer, chat_template, auto_map .py)", fillcolor="#3D1216", color="#FF7B72"];
+        c5 [label="5. Unsigned Manifest Upload\nNo cryptographic signature / attestation\nreproduce.json easily forged or altered", fillcolor="#3D1216", color="#FF7B72"];
+
+        c1 -> c2 -> c3 -> c4 -> c5 [color="#F85149"];
+    }
+
+    subgraph cluster_hardened {
+        label="Recommended Hardened Provenance Architecture (Tamper-Evident)";
+        style="rounded";
+        color="#3FB950";
+        fontcolor="#56D364";
+        bgcolor="#0E1C14";
+
+        h1 [label="1. Pre-Load Immutable Commit Pinning\nResolve & pin base model, classifier,\nand all dataset SHAs BEFORE loading", fillcolor="#12261A", color="#3FB950"];
+        h2 [label="2. Post-Merge Multi-Token Verification\nRe-evaluate merged FP16/BF16 model\nacross multi-token KL + safety/capability suite", fillcolor="#12261A", color="#3FB950"];
+        h3 [label="3. Full-Bundle Cryptographic Hashing\nHash ALL exported artifacts: .safetensors,\nconfig.json, tokenizer*, chat_template*,\nand reject unexpected .py / auto_map files", fillcolor="#12261A", color="#3FB950"];
+        h4 [label="4. Explicit Lineage in ModelCard\nRecord exact base_model@commit_sha,\nfull dataset@commit_sha list, & sanitized YAML", fillcolor="#12261A", color="#3FB950"];
+        h5 [label="5. Signed Attestation (Sigstore / Cosign)\nSign reproduce.json + full SHA256SUMS.txt\nwith transparent build provenance (SLSA / in-toto)", fillcolor="#12261A", color="#3FB950"];
+
+        h1 -> h2 -> h3 -> h4 -> h5 [color="#3FB950"];
+    }
+}

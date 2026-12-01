@@ -15,6 +15,8 @@ This directory contains Graphviz `.dot` source diagrams along with pre-rendered 
 | **07** | **Unpinned Third-Party Hugging Face ML Supply-Chain Graph** | [`07_hf_supply_chain_dependencies.dot`](07_hf_supply_chain_dependencies.dot) | [`07_hf_supply_chain_dependencies.png`](07_hf_supply_chain_dependencies.png) | [`07_hf_supply_chain_dependencies.svg`](07_hf_supply_chain_dependencies.svg) |
 | **08** | **Deep Forensic Integrity & Suspicious-Behavior Verification Matrix** | [`08_forensic_verification_matrix.dot`](08_forensic_verification_matrix.dot) | [`08_forensic_verification_matrix.png`](08_forensic_verification_matrix.png) | [`08_forensic_verification_matrix.svg`](08_forensic_verification_matrix.svg) |
 | **09** | **`uv.lock` SBOM Transitive Dependency OSV CVE Surface** | [`09_dependency_cve_sbom.dot`](09_dependency_cve_sbom.dot) | [`09_dependency_cve_sbom.png`](09_dependency_cve_sbom.png) | [`09_dependency_cve_sbom.svg`](09_dependency_cve_sbom.svg) |
+| **10** | **Modified-Model Compromise & Covert Vulnerability Vectors** | [`10_model_compromise_covert_vectors.dot`](10_model_compromise_covert_vectors.dot) | [`10_model_compromise_covert_vectors.png`](10_model_compromise_covert_vectors.png) | [`10_model_compromise_covert_vectors.svg`](10_model_compromise_covert_vectors.svg) |
+| **11** | **Model Attribution & Artifact Integrity: Current Gaps vs. Hardened Provenance** | [`11_model_provenance_integrity_gaps.dot`](11_model_provenance_integrity_gaps.dot) | [`11_model_provenance_integrity_gaps.png`](11_model_provenance_integrity_gaps.png) | [`11_model_provenance_integrity_gaps.svg`](11_model_provenance_integrity_gaps.svg) |
 
 ## Regenerating Diagrams
 

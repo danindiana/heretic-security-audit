@@ -17,7 +17,7 @@
 [![Medium](https://img.shields.io/badge/Medium-4-388bfd?style=flat-square)](#findings-summary-matrix)
 [![Low](https://img.shields.io/badge/Low-2-3fb950?style=flat-square)](#findings-summary-matrix)
 [![Source Audited](https://img.shields.io/badge/Audited%20LOC-7%2C385%20Python-6e7681?style=flat-square)](reports/FORENSIC_INVENTORY.md)
-[![Diagrams](https://img.shields.io/badge/Graphviz%20Diagrams-9%20(DOT%2FPNG%2FSVG)-f0883e?style=flat-square)](diagrams/README.md)
+[![Diagrams](https://img.shields.io/badge/Graphviz%20Diagrams-11%20(DOT%2FPNG%2FSVG)-f0883e?style=flat-square)](diagrams/README.md)
 [![Embedded Links](https://img.shields.io/badge/Links%20Audited-60%20URLs%20%2F%2017%20Domains-8957e5?style=flat-square)](reports/NETWORK_RECON_LINKS.md)
 [![SBOM OSV CVEs](https://img.shields.io/badge/uv.lock%20OSV%20CVEs-98%20(7%20Crit%20%2F%2046%20High)-da3633?style=flat-square)](reports/DEEP_FORENSIC_AUDIT.md)
 [![PyPI Parity](https://img.shields.io/badge/PyPI%20v2.1.0%20Parity-21%2F21%20Exact%20Match-238636?style=flat-square)](reports/DEEP_FORENSIC_AUDIT.md#3-pypi-release-vs-github-tag-parity-v210)
@@ -45,6 +45,7 @@
   - [F-10 (Low): Dependency Version Pinning, Subprocess Timeouts & CI/CD Hardening](#f-10-low-dependency-version-pinning-subprocess-timeouts--cicd-hardening)
 - [External Links & Passive Network Reconnaissance](#external-links--passive-network-reconnaissance)
 - [Deep Forensic Integrity, SAST & Dependency CVE Audit](#deep-forensic-integrity-sast--dependency-cve-audit)
+- [Modified-Model Compromise, Attribution & Covert Vulnerability Analysis](#modified-model-compromise-attribution--covert-vulnerability-analysis)
 - [Visual Forensic Diagrams](#visual-forensic-diagrams)
 - [Positive Security Controls Observed](#positive-security-controls-observed)
 - [Prioritized Remediation Roadmap](#prioritized-remediation-roadmap)
@@ -390,6 +391,34 @@ Full details, Ruff triage table, and CycloneDX 1.5 SBOM are available in **[`rep
 
 ---
 
+## Modified-Model Compromise, Attribution & Covert Vulnerability Analysis
+
+Beyond host-side execution bugs, Heretic's modification and export architecture introduces five distinct ways **exported/published models** can be covertly compromised or carry spoofed/third-party attribution:
+
+1. **Indirect Weight Poisoning via Unpinned Steering Inputs (`ara.py:80`, `config.default.toml`):** `ARA` performs rank-50 L-BFGS optimization across all attention output and MLP/MoE down-projections using unpinned external Hugging Face datasets and classifiers (`mlabonne`, `VINAY-UMRETHE`, `j-hartmann`, `UnstableLlama`, `llm-aes`).
+2. **First-Token-Only `KLDivergence` Blind Spot (`model.py:935`, `kl_divergence.py:59`):** `KLDivergence` evaluates only `max_new_tokens=1` on 100 prompts, missing post-token-1 behavioral subversion, code-security regressions, or conditional steering.
+3. **Unhashed Non-Weight Model Artifacts (`utils.py:778-788`):** `SHA256SUMS.txt` and `reproduce.json["hashes"]` hash **`.safetensors` files only**—completely ignoring `chat_template.jinja`, `tokenizer_config.json`, `config.json` (`auto_map`), `generation_config.json`, and bundled `.py` files. A model can pass 100% of Heretic's hash verification while carrying covert prompt-template injections or `auto_map` code-execution hooks.
+4. **Un-Evaluated 4-Bit-to-FP16 Merge Drift (`model.py:352-399`):** Under `bnb_4bit`, trials are scored on 4-bit weights, then merged into full-precision CPU weights and exported with zero post-merge re-evaluation.
+5. **Provenance & Attribution Gaps (`utils.py:712`, `main.py:1271-1313`, `main.py:933`):** Late upload-time `model_commit` pinning, unpinned `base_model` strings, verbatim cloning of local `README.md` metadata, unsigned `reproduce/` manifests, and mutable `enable_shell` state allow attribution laundering and unverifiable provenance claims.
+
+<div align="center">
+  <a href="diagrams/10_model_compromise_covert_vectors.svg">
+    <img src="diagrams/10_model_compromise_covert_vectors.png" alt="Modified-Model Compromise Vectors" width="100%" />
+  </a>
+  <p><em>Figure 10: Five pathways by which Heretic-modified models can carry covert behavioral shifts, unhashed template/config tampering, or spoofed attribution (<a href="diagrams/10_model_compromise_covert_vectors.svg">SVG</a> | <a href="diagrams/10_model_compromise_covert_vectors.dot">DOT source</a>).</em></p>
+</div>
+
+<div align="center">
+  <a href="diagrams/11_model_provenance_integrity_gaps.svg">
+    <img src="diagrams/11_model_provenance_integrity_gaps.png" alt="Provenance Integrity Comparison" width="100%" />
+  </a>
+  <p><em>Figure 11: Current provenance chain gaps vs. recommended tamper-evident architecture (<a href="diagrams/11_model_provenance_integrity_gaps.svg">SVG</a> | <a href="diagrams/11_model_provenance_integrity_gaps.dot">DOT source</a>).</em></p>
+</div>
+
+Read the full threat-model analysis and downstream verification checklist in **[`reports/MODEL_COMPROMISE_AND_PROVENANCE.md`](reports/MODEL_COMPROMISE_AND_PROVENANCE.md)**.
+
+---
+
 ## Visual Forensic Diagrams
 
 All diagrams are authored in Graphviz DOT and pre-rendered in both high-resolution **PNG** (180 DPI) and lossless **SVG** inside [`diagrams/`](diagrams/README.md):
@@ -405,6 +434,8 @@ All diagrams are authored in Graphviz DOT and pre-rendered in both high-resoluti
 | **07. HF ML Supply-Chain Graph** | Unpinned third-party Hugging Face datasets and classifier models across shipped configs | [PNG](diagrams/07_hf_supply_chain_dependencies.png) · [SVG](diagrams/07_hf_supply_chain_dependencies.svg) · [DOT](diagrams/07_hf_supply_chain_dependencies.dot) |
 | **08. Forensic Verification Matrix** | Unicode/entropy, PyPI-vs-GitHub parity, git signatures, SAST, and SBOM verification | [PNG](diagrams/08_forensic_verification_matrix.png) · [SVG](diagrams/08_forensic_verification_matrix.svg) · [DOT](diagrams/08_forensic_verification_matrix.dot) |
 | **09. `uv.lock` Dependency CVE Graph** | Transitive OSV CVE surface across 7 affected locked packages (`98` advisories) | [PNG](diagrams/09_dependency_cve_sbom.png) · [SVG](diagrams/09_dependency_cve_sbom.svg) · [DOT](diagrams/09_dependency_cve_sbom.dot) |
+| **10. Model Compromise & Covert Vectors** | Unpinned steering, 1-token KL blind spot, unhashed templates/configs & merge drift | [PNG](diagrams/10_model_compromise_covert_vectors.png) · [SVG](diagrams/10_model_compromise_covert_vectors.svg) · [DOT](diagrams/10_model_compromise_covert_vectors.dot) |
+| **11. Provenance & Integrity Comparison** | Current `.safetensors`-only/unsigned attribution gaps vs. hardened provenance | [PNG](diagrams/11_model_provenance_integrity_gaps.png) · [SVG](diagrams/11_model_provenance_integrity_gaps.svg) · [DOT](diagrams/11_model_provenance_integrity_gaps.dot) |
 
 ---
 
@@ -449,10 +480,13 @@ heretic-security-audit/
 │   ├── 06_external_network_topology.{dot,png,svg}
 │   ├── 07_hf_supply_chain_dependencies.{dot,png,svg}
 │   ├── 08_forensic_verification_matrix.{dot,png,svg}
-│   └── 09_dependency_cve_sbom.{dot,png,svg}
+│   ├── 09_dependency_cve_sbom.{dot,png,svg}
+│   ├── 10_model_compromise_covert_vectors.{dot,png,svg}
+│   └── 11_model_provenance_integrity_gaps.{dot,png,svg}
 ├── reports/
 │   ├── DEEP_FORENSIC_AUDIT.md                  # Unicode, SAST, Git history, PyPI parity & OSV CVE audit
 │   ├── FORENSIC_INVENTORY.md                   # SHA-256 chain of custody, LOC & dependency lock snapshot
+│   ├── MODEL_COMPROMISE_AND_PROVENANCE.md      # Modified-model compromise, attribution & covert-risk analysis
 │   ├── NETWORK_RECON_LINKS.md                  # Complete embedded URL inventory & passive DNS/TLS/HTTP recon
 │   ├── REMEDIATION_GUIDE.md                    # Defensive patching patterns & verification checklist
 │   └── sbom.cdx.json                           # CycloneDX 1.5 SBOM of all 156 locked external dependencies
