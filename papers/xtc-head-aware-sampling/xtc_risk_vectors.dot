@@ -1,0 +1,62 @@
+digraph XTCRiskVectors {
+    graph [
+        rankdir=LR,
+        bgcolor="#0D1117",
+        fontname="DejaVu Sans",
+        fontcolor="#E6EDF3",
+        fontsize=15,
+        label="XTC (Exclude Top Choices) — Security Exposure & Attribution Signatures",
+        labelloc=t,
+        pad=0.35,
+        nodesep=0.38,
+        ranksep=0.7
+    ];
+    node [
+        shape=box,
+        style="rounded,filled",
+        fontname="DejaVu Sans",
+        fontsize=9.5,
+        fontcolor="#E6EDF3",
+        color="#30363D",
+        fillcolor="#161B22",
+        margin="0.14,0.09"
+    ];
+    edge [
+        fontname="DejaVu Sans",
+        fontsize=8.5,
+        fontcolor="#8B949E",
+        color="#58A6FF",
+        arrowsize=0.75
+    ];
+
+    xtc [label="XTC step (Alg. 1)\nE = {p ≥ τ}; if |E| ≥ 2, with prob ρ\nremove all but the WEAKEST eligible token\nprotected: EOS, newline only\nheadline config: ρ = 1.0, τ = 0.1", fillcolor="#1F2A44", color="#58A6FF"];
+
+    subgraph cluster_sec {
+        label="Security exposure"; fontcolor="#F85149"; color="#F85149"; style="rounded,dashed";
+        refusal [label="Refusal erosion\ndominant refusal opener removed,\ncompliant underdog forced\n(no weight change)", color="#F85149"];
+        code    [label="Insecure-but-passing code\nsecure dominant token swapped\nfor plausible insecure one\n(tests check function, not security)", color="#F85149"];
+        repro   [label="Non-reproducible failures\nBernoulli(ρ) coin → seed-dependent\nno default activation logging", color="#D29922"];
+        protect [label="Thin protection\nschema / tool-call / indentation\ntokens unprotected", color="#D29922"];
+        down    [label="Unaudited downstream ports\nllama.cpp · KoboldCpp\nwritten by third parties", color="#D29922"];
+    }
+
+    subgraph cluster_attr {
+        label="Attribution signatures"; fontcolor="#BC8CFF"; color="#BC8CFF"; style="rounded,dashed";
+        fp   [label="Covert fingerprint\nsystematic lowest-rank-in-head choices\n→ likelihood-ratio detector (open weights)", color="#BC8CFF"];
+        wm   [label="Watermark wash-out\nintervenes at the high-entropy\npositions watermarks rely on", color="#BC8CFF"];
+        sty  [label="Stylometric drift\nDistinct-2 +11–15%\nrepeat trigrams −27–47%", color="#BC8CFF"];
+    }
+
+    gap [label="Paper's evaluation gap\n'safety sweeps' = parse validity, unit tests, JSON\nNO refusal-rate, harmful-prompt,\nor code-security measurement", fillcolor="#2D1B1B", color="#F85149"];
+    heretic [label="Compounds with Heretic\nweight-level refusal removal\n+ decode-level residual removal", fillcolor="#2D1B1B", color="#F85149"];
+    mit [label="Guardrails\ngate by task · ρ ≤ 0.15 · extend protected tokens\nlog seed + activations · test refusals & lint code with XTC ON\napply watermark after XTC", fillcolor="#12261E", color="#3FB950"];
+
+    xtc -> refusal; xtc -> code; xtc -> repro; xtc -> protect; xtc -> down;
+    xtc -> fp; xtc -> wm; xtc -> sty;
+    refusal -> heretic [label="stacks with"];
+    refusal -> gap [style=dashed, color="#F85149", label="unmeasured"];
+    code -> gap [style=dashed, color="#F85149", label="unmeasured"];
+    gap -> mit [color="#3FB950"];
+    heretic -> mit [color="#3FB950"];
+    wm -> mit [color="#3FB950", label="sampler order"];
+}
