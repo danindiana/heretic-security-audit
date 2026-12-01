@@ -17,8 +17,10 @@
 [![Medium](https://img.shields.io/badge/Medium-4-388bfd?style=flat-square)](#findings-summary-matrix)
 [![Low](https://img.shields.io/badge/Low-2-3fb950?style=flat-square)](#findings-summary-matrix)
 [![Source Audited](https://img.shields.io/badge/Audited%20LOC-7%2C385%20Python-6e7681?style=flat-square)](reports/FORENSIC_INVENTORY.md)
-[![Diagrams](https://img.shields.io/badge/Graphviz%20Diagrams-7%20(DOT%2FPNG%2FSVG)-f0883e?style=flat-square)](diagrams/README.md)
+[![Diagrams](https://img.shields.io/badge/Graphviz%20Diagrams-9%20(DOT%2FPNG%2FSVG)-f0883e?style=flat-square)](diagrams/README.md)
 [![Embedded Links](https://img.shields.io/badge/Links%20Audited-60%20URLs%20%2F%2017%20Domains-8957e5?style=flat-square)](reports/NETWORK_RECON_LINKS.md)
+[![SBOM OSV CVEs](https://img.shields.io/badge/uv.lock%20OSV%20CVEs-98%20(7%20Crit%20%2F%2046%20High)-da3633?style=flat-square)](reports/DEEP_FORENSIC_AUDIT.md)
+[![PyPI Parity](https://img.shields.io/badge/PyPI%20v2.1.0%20Parity-21%2F21%20Exact%20Match-238636?style=flat-square)](reports/DEEP_FORENSIC_AUDIT.md#3-pypi-release-vs-github-tag-parity-v210)
 
 </div>
 
@@ -42,6 +44,7 @@
   - [F-09 (Low): Markdown Injection in Auto-Generated Hugging Face Model Cards](#f-09-low-markdown-injection-in-auto-generated-hugging-face-model-cards)
   - [F-10 (Low): Dependency Version Pinning, Subprocess Timeouts & CI/CD Hardening](#f-10-low-dependency-version-pinning-subprocess-timeouts--cicd-hardening)
 - [External Links & Passive Network Reconnaissance](#external-links--passive-network-reconnaissance)
+- [Deep Forensic Integrity, SAST & Dependency CVE Audit](#deep-forensic-integrity-sast--dependency-cve-audit)
 - [Visual Forensic Diagrams](#visual-forensic-diagrams)
 - [Positive Security Controls Observed](#positive-security-controls-observed)
 - [Prioritized Remediation Roadmap](#prioritized-remediation-roadmap)
@@ -358,6 +361,35 @@ See the complete URL list, DNS/TLS/HTTP matrix, and Hugging Face inventory in **
 
 ---
 
+## Deep Forensic Integrity, SAST & Dependency CVE Audit
+
+Beyond manual vulnerability analysis, six automated forensic verification checks were executed against the full repository history (`243` commits), the published PyPI wheel (`heretic-llm==2.1.0`), and all `156` external dependencies locked in `uv.lock`:
+
+* **No Backdoors, Obfuscation, or Build Tampering Detected:**
+  * **Unicode & Entropy:** `0` Trojan Source Bidi overrides, `0` zero-width chars, `0` high-entropy strings, and `0` `eval`/`exec`/`compile`/`pickle`/`b64decode` calls.
+  * **PyPI vs. GitHub Tag Parity (`v2.1.0`):** Exact `21/21` file SHA-256 match between `heretic_llm-2.1.0-py3-none-any.whl` and `git archive v2.1.0 src/heretic`.
+  * **Git History & Test Fixtures:** `243/243` commits carry cryptographic signatures, zero binary blobs in git history, and `10/10` CI test fixtures pin `model_commit`.
+* **Automated SAST (`ruff --select S`):** `27` alerts triaged—independently confirming `S310` (`urlopen` in `reproduce.py:123`) and `S607` (partial executable paths in `system.py`).
+* **Transitive Dependency CVEs (`uv.lock` CycloneDX SBOM + OSV API):** **98 deduplicated advisories** (**7 CRITICAL, 46 HIGH, 42 MODERATE, 3 LOW**) across **7 transitive packages**, notably `certifi==2026.7.22` (1 CRITICAL: compromised emSign intermediate CA keys in TLS trust store), `pillow==12.3.0` (43 advisories, 5 CRITICAL), `nltk==3.10.3` (33 advisories, 1 CRITICAL), `filelock==4.0.8` (14 advisories, shared-host lock races), `pyasn1==0.6.4` (4 HIGH), `dnspython==2.8.0` (2 HIGH), and `sqlitedict==2.1.0` (1 HIGH: `CVE-2024-35515` pickle deserialization).
+
+<div align="center">
+  <a href="diagrams/08_forensic_verification_matrix.svg">
+    <img src="diagrams/08_forensic_verification_matrix.png" alt="Deep Forensic Verification Matrix" width="100%" />
+  </a>
+  <p><em>Figure 8: Six-pillar forensic integrity, SAST, release-parity, and dependency CVE verification matrix (<a href="diagrams/08_forensic_verification_matrix.svg">SVG</a> | <a href="diagrams/08_forensic_verification_matrix.dot">DOT source</a>).</em></p>
+</div>
+
+<div align="center">
+  <a href="diagrams/09_dependency_cve_sbom.svg">
+    <img src="diagrams/09_dependency_cve_sbom.png" alt="Transitive Dependency OSV CVE Surface" width="100%" />
+  </a>
+  <p><em>Figure 9: Transitive dependency OSV CVE exposure across <code>uv.lock</code> (<a href="diagrams/09_dependency_cve_sbom.svg">SVG</a> | <a href="diagrams/09_dependency_cve_sbom.dot">DOT source</a>).</em></p>
+</div>
+
+Full details, Ruff triage table, and CycloneDX 1.5 SBOM are available in **[`reports/DEEP_FORENSIC_AUDIT.md`](reports/DEEP_FORENSIC_AUDIT.md)** and **[`reports/sbom.cdx.json`](reports/sbom.cdx.json)**.
+
+---
+
 ## Visual Forensic Diagrams
 
 All diagrams are authored in Graphviz DOT and pre-rendered in both high-resolution **PNG** (180 DPI) and lossless **SVG** inside [`diagrams/`](diagrams/README.md):
@@ -371,6 +403,8 @@ All diagrams are authored in Graphviz DOT and pre-rendered in both high-resoluti
 | **05. Remediation Roadmap** | Prioritized P0–P3 defense-in-depth hardening plan | [PNG](diagrams/05_remediation_roadmap.png) · [SVG](diagrams/05_remediation_roadmap.svg) · [DOT](diagrams/05_remediation_roadmap.dot) |
 | **06. External Network Topology** | Embedded link map, Cloudflare DNS attribution & hosting infrastructure | [PNG](diagrams/06_external_network_topology.png) · [SVG](diagrams/06_external_network_topology.svg) · [DOT](diagrams/06_external_network_topology.dot) |
 | **07. HF ML Supply-Chain Graph** | Unpinned third-party Hugging Face datasets and classifier models across shipped configs | [PNG](diagrams/07_hf_supply_chain_dependencies.png) · [SVG](diagrams/07_hf_supply_chain_dependencies.svg) · [DOT](diagrams/07_hf_supply_chain_dependencies.dot) |
+| **08. Forensic Verification Matrix** | Unicode/entropy, PyPI-vs-GitHub parity, git signatures, SAST, and SBOM verification | [PNG](diagrams/08_forensic_verification_matrix.png) · [SVG](diagrams/08_forensic_verification_matrix.svg) · [DOT](diagrams/08_forensic_verification_matrix.dot) |
+| **09. `uv.lock` Dependency CVE Graph** | Transitive OSV CVE surface across 7 affected locked packages (`98` advisories) | [PNG](diagrams/09_dependency_cve_sbom.png) · [SVG](diagrams/09_dependency_cve_sbom.svg) · [DOT](diagrams/09_dependency_cve_sbom.dot) |
 
 ---
 
@@ -413,11 +447,15 @@ heretic-security-audit/
 │   ├── 04_privacy_data_exfiltration_map.{dot,png,svg}
 │   ├── 05_remediation_roadmap.{dot,png,svg}
 │   ├── 06_external_network_topology.{dot,png,svg}
-│   └── 07_hf_supply_chain_dependencies.{dot,png,svg}
+│   ├── 07_hf_supply_chain_dependencies.{dot,png,svg}
+│   ├── 08_forensic_verification_matrix.{dot,png,svg}
+│   └── 09_dependency_cve_sbom.{dot,png,svg}
 ├── reports/
+│   ├── DEEP_FORENSIC_AUDIT.md                  # Unicode, SAST, Git history, PyPI parity & OSV CVE audit
 │   ├── FORENSIC_INVENTORY.md                   # SHA-256 chain of custody, LOC & dependency lock snapshot
 │   ├── NETWORK_RECON_LINKS.md                  # Complete embedded URL inventory & passive DNS/TLS/HTTP recon
-│   └── REMEDIATION_GUIDE.md                    # Defensive patching patterns & verification checklist
+│   ├── REMEDIATION_GUIDE.md                    # Defensive patching patterns & verification checklist
+│   └── sbom.cdx.json                           # CycloneDX 1.5 SBOM of all 156 locked external dependencies
 ├── LICENSE                                     # MIT License (for this audit report)
 └── README.md                                   # Full security & forensic audit report
 ```

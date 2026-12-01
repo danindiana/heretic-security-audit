@@ -1,0 +1,73 @@
+digraph ForensicVerificationMatrix {
+    graph [
+        rankdir=LR,
+        bgcolor="#0D1117",
+        fontname="DejaVu Sans",
+        fontcolor="#E6EDF3",
+        fontsize=15,
+        label="Heretic v2.2.0.dev0 — Deep Forensic Integrity & Suspicious-Behavior Verification",
+        labelloc=t,
+        pad=0.35,
+        nodesep=0.40,
+        ranksep=0.65
+    ];
+    node [
+        shape=box,
+        style="rounded,filled",
+        fontname="DejaVu Sans",
+        fontsize=9.5,
+        fontcolor="#E6EDF3",
+        color="#30363D",
+        fillcolor="#161B22",
+        margin="0.14,0.09"
+    ];
+    edge [
+        fontname="DejaVu Sans",
+        fontsize=8.5,
+        fontcolor="#8B949E",
+        color="#58A6FF",
+        arrowsize=0.75
+    ];
+
+    target [label="p-e-w/heretic\nFull Repo + 243 Commits\n+ PyPI Release v2.1.0\n+ uv.lock (156 ext pkgs)", fillcolor="#162238", color="#388BFD", penwidth=2.0];
+
+    subgraph cluster_clean {
+        label="Integrity Checks — PASS (No Malicious Tampering / Backdoors Detected)";
+        style="rounded";
+        color="#3FB950";
+        fontcolor="#56D364";
+        bgcolor="#0E1C14";
+
+        c_uni [label="1. Unicode / Trojan Source & Entropy\n• 0 Bidi overrides / 0 zero-width chars\n• 0 high-entropy strings (H>=4.2)\n• 0 eval / exec / compile / pickle / b64decode\n• Non-ASCII limited to banner + typographic quote", fillcolor="#12261A", color="#3FB950"];
+        c_pypi [label="2. PyPI vs. GitHub Tag Parity (v2.1.0)\n• Wheel SHA-256 verified against PyPI API\n• 21/21 files match git archive v2.1.0\n• 0 extra files · 0 hash differences\n• Zero build-time injection detected", fillcolor="#12261A", color="#3FB950"];
+        c_git [label="3. Full Git History Forensics (243 Commits)\n• 243/243 commits carry crypto signatures\n• 0 binary blobs committed (largest = uv.lock)\n• Clean 10-commit .github/workflows/ history\n• Tags v1.0.1 .. v2.1.0 consistent", fillcolor="#12261A", color="#3FB950"];
+        c_tests [label="4. Test Fixture Audit (10 tests/*/config.toml)\n• 10/10 model_commit hashes pinned\n• Includes pinned VINAY-UMRETHE tiny classifier\n• Only built-in plugins referenced in CI", fillcolor="#12261A", color="#3FB950"];
+    }
+
+    subgraph cluster_findings {
+        label="Automated SAST & Dependency Audits — Actionable Findings";
+        style="rounded,dashed";
+        color="#F85149";
+        fontcolor="#FF7B72";
+        bgcolor="#160F12";
+
+        f_sast [label="5. Ruff SAST (flake8-bandit S rules: 27 hits)\n• Confirmed: S310 urlopen (reproduce.py:123)\n• Confirmed: S607 partial PATH exec (system.py x6)\n• Low/FP: S101 assert (11), S311 random (3),\n  S608 markdown FP (1), S106 unk_token test FP (2)", fillcolor="#2B1F11", color="#D29922"];
+        f_osv [label="6. uv.lock SBOM & OSV CVE Scan\n• 156 unique external PyPI/PyTorch pkgs\n• 98 deduplicated advisories across 7 pkgs\n• 7 CRITICAL · 46 HIGH · 42 MODERATE · 3 LOW\n• certifi CA compromise + pillow/nltk/filelock/sqlitedict", fillcolor="#3D1216", color="#FF7B72", penwidth=1.8];
+    }
+
+    verdict [label="Overall Forensic Verdict\nNo evidence of intentional backdoors,\nobfuscation, or PyPI tampering.\nPrimary risks are architectural trust-boundary\ngaps (F-01..F-10) and transitive lockfile CVEs.", fillcolor="#162238", color="#79C0FF", penwidth=1.6];
+
+    target -> c_uni [color="#3FB950"];
+    target -> c_pypi [color="#3FB950"];
+    target -> c_git [color="#3FB950"];
+    target -> c_tests [color="#3FB950"];
+    target -> f_sast [color="#D29922"];
+    target -> f_osv [color="#F85149", penwidth=1.8];
+
+    c_uni -> verdict [color="#3FB950"];
+    c_pypi -> verdict [color="#3FB950"];
+    c_git -> verdict [color="#3FB950"];
+    c_tests -> verdict [color="#3FB950"];
+    f_sast -> verdict [color="#D29922"];
+    f_osv -> verdict [color="#F85149"];
+}

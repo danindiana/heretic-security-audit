@@ -13,6 +13,8 @@ This directory contains Graphviz `.dot` source diagrams along with pre-rendered 
 | **05** | **Prioritized Remediation Roadmap (`P0`–`P3`)** | [`05_remediation_roadmap.dot`](05_remediation_roadmap.dot) | [`05_remediation_roadmap.png`](05_remediation_roadmap.png) | [`05_remediation_roadmap.svg`](05_remediation_roadmap.svg) |
 | **06** | **External Network, DNS Attribution & Embedded Link Topology** | [`06_external_network_topology.dot`](06_external_network_topology.dot) | [`06_external_network_topology.png`](06_external_network_topology.png) | [`06_external_network_topology.svg`](06_external_network_topology.svg) |
 | **07** | **Unpinned Third-Party Hugging Face ML Supply-Chain Graph** | [`07_hf_supply_chain_dependencies.dot`](07_hf_supply_chain_dependencies.dot) | [`07_hf_supply_chain_dependencies.png`](07_hf_supply_chain_dependencies.png) | [`07_hf_supply_chain_dependencies.svg`](07_hf_supply_chain_dependencies.svg) |
+| **08** | **Deep Forensic Integrity & Suspicious-Behavior Verification Matrix** | [`08_forensic_verification_matrix.dot`](08_forensic_verification_matrix.dot) | [`08_forensic_verification_matrix.png`](08_forensic_verification_matrix.png) | [`08_forensic_verification_matrix.svg`](08_forensic_verification_matrix.svg) |
+| **09** | **`uv.lock` SBOM Transitive Dependency OSV CVE Surface** | [`09_dependency_cve_sbom.dot`](09_dependency_cve_sbom.dot) | [`09_dependency_cve_sbom.png`](09_dependency_cve_sbom.png) | [`09_dependency_cve_sbom.svg`](09_dependency_cve_sbom.svg) |
 
 ## Regenerating Diagrams
 

@@ -1,0 +1,84 @@
+digraph DependencyCVESBOM {
+    graph [
+        rankdir=LR,
+        bgcolor="#0D1117",
+        fontname="DejaVu Sans",
+        fontcolor="#E6EDF3",
+        fontsize=15,
+        label="Heretic uv.lock SBOM — Transitive Dependency OSV CVE Surface (98 Deduplicated Advisories)",
+        labelloc=t,
+        pad=0.35,
+        nodesep=0.38,
+        ranksep=0.68
+    ];
+    node [
+        shape=box,
+        style="rounded,filled",
+        fontname="DejaVu Sans",
+        fontsize=9.5,
+        fontcolor="#E6EDF3",
+        color="#30363D",
+        fillcolor="#161B22",
+        margin="0.14,0.09"
+    ];
+    edge [
+        fontname="DejaVu Sans",
+        fontsize=8.5,
+        fontcolor="#8B949E",
+        color="#58A6FF",
+        arrowsize=0.75
+    ];
+
+    root [label="heretic-llm v2.2.0.dev0\nuv.lock: 156 external pkgs\n(149 clean · 7 with OSV CVEs)\nSBOM: reports/sbom.cdx.json", fillcolor="#162238", color="#388BFD", penwidth=2.0];
+
+    subgraph cluster_direct {
+        label="Direct Dependencies Pulling Affected Packages";
+        style="rounded";
+        color="#388BFD";
+        fontcolor="#79C0FF";
+        bgcolor="#0F1724";
+
+        d_hf [label="huggingface-hub / datasets\ntransformers / requests", fillcolor="#162238", color="#388BFD"];
+        d_tv [label="torchvision / transformers\n(multimodal processors)", fillcolor="#162238", color="#388BFD"];
+        d_lm [label="lm-eval[hf]\n(benchmarks)", fillcolor="#162238", color="#388BFD"];
+        d_torch [label="torch / huggingface-hub\n(cache & lock files)", fillcolor="#162238", color="#388BFD"];
+    }
+
+    subgraph cluster_crit {
+        label="Packages with CRITICAL Advisories";
+        style="rounded,dashed";
+        color="#F85149";
+        fontcolor="#FF7B72";
+        bgcolor="#160F12";
+
+        p_certifi [label="certifi == 2026.7.22\n1 CRITICAL (GHSA-6q48-6c7w-9gw2)\nCompromised emSign intermediate CA keys\nin bundled TLS trust store", fillcolor="#3D1216", color="#FF7B72", penwidth=1.8];
+        p_pillow [label="pillow == 12.3.0\n43 Advisories: 5 CRIT · 24 HIGH · 14 MOD\nHeap overflows (CVE-2026-112398/112403/112393)\nGhostscript RCE (CVE-2026-112900)", fillcolor="#3D1216", color="#FF7B72", penwidth=1.8];
+        p_nltk [label="nltk == 3.10.3\n33 Advisories: 1 CRIT · 14 HIGH · 18 MOD\nJVM sandbox bypass (CVE-2026-128138)\nPath traversal & ZIP hardlink escape", fillcolor="#3D1216", color="#FF7B72", penwidth=1.8];
+    }
+
+    subgraph cluster_high {
+        label="Packages with HIGH Advisories";
+        style="rounded,dashed";
+        color="#D29922";
+        fontcolor="#E3B341";
+        bgcolor="#1A150B";
+
+        p_filelock [label="filelock == 4.0.8\n14 Advisories: 1 HIGH · 10 MOD · 3 LOW\nSymlink/hardlink lock races on shared hosts\n(CVE-2026-112940, CVE-2026-112909)", fillcolor="#2B1F11", color="#D29922"];
+        p_sqlitedict [label="sqlitedict == 2.1.0\n1 HIGH (CVE-2024-35515)\nInsecure pickle deserialization", fillcolor="#2B1F11", color="#D29922"];
+        p_pyasn1 [label="pyasn1 == 0.6.4\n4 HIGH (CVE-2026-119194..119197)\nQuadratic CPU DoS in ASN.1 decoding", fillcolor="#2B1F11", color="#D29922"];
+        p_dnspython [label="dnspython == 2.8.0\n2 HIGH (CVE-2026-114605 / 128089)\nExcessive CPU/memory DoS", fillcolor="#2B1F11", color="#D29922"];
+    }
+
+    root -> d_hf;
+    root -> d_tv;
+    root -> d_lm;
+    root -> d_torch;
+
+    d_hf -> p_certifi [color="#F85149", penwidth=1.8];
+    d_tv -> p_pillow [color="#F85149", penwidth=1.8];
+    d_lm -> p_nltk [color="#F85149", penwidth=1.8];
+    d_lm -> p_sqlitedict [color="#D29922"];
+    d_torch -> p_filelock [color="#D29922"];
+    d_hf -> p_pyasn1 [color="#D29922", style=dashed, label="transitive"];
+    d_hf -> p_dnspython [color="#D29922", style=dashed, label="transitive"];
+}
